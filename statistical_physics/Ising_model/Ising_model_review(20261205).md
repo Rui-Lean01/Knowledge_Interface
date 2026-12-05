@@ -2,9 +2,10 @@
 
 - 《统计物理的数学基础》（84760713）第二部分，2026 秋，Prof. Senya Shlosman
 
-- 参考书：
+- 参考书：Sacha Friedli and Yvan Velenik, *Statistical Mechanics of Lattice Systems: A Concrete Mathematical
+Introduction*. Cambridge University Press, 2017.
 
-- 时间：20261130
+- 时间：20261130 ~ 20261204
 
 目录：
 
@@ -27,16 +28,17 @@
     - [Gibbs 期望求导与参数单调性](#gibbs-期望求导与参数单调性)
   - [（e）无外场全正（全负）边界条件有限体积和无限体积 Gibbs 测度](#e无外场全正全负边界条件有限体积和无限体积-gibbs-测度)
 - [4. 无限体积 Gibbs 测度](#4-无限体积-gibbs-测度)
-  - [（a）`$\mathcal{G}$` 上的序关系](#amathcalg-上的序关系)
+  - [（a）DLR 条件](#adlr-条件)
+  - [（b）`$\mathcal{G}$` 上的序关系](#bmathcalg-上的序关系)
     - [构型偏序与测度的随机序](#构型偏序与测度的随机序)
     - [铁磁性与有限体积的边界条件单调性](#铁磁性与有限体积的边界条件单调性)
     - [正负边界极限 `$\mu^{+}$`，`$\mu^{-}$`；DLR 夹逼](#正负边界极限-mumu-dlr-夹逼)
     - [唯一性判据与边界记忆](#唯一性判据与边界记忆)
-  - [（b）均匀最近邻铁磁相互作用及均匀外场 Ising 模型](#b均匀最近邻铁磁相互作用及均匀外场-ising-模型)
+  - [（c）均匀最近邻铁磁相互作用及均匀外场 Ising 模型](#c均匀最近邻铁磁相互作用及均匀外场-ising-模型)
     - [纯态](#纯态)
     - [基本性质总结](#基本性质总结)
     - [纯态的个数](#纯态的个数)
-  - [（c）均匀铁磁顺磁相变](#c均匀铁磁顺磁相变)
+  - [（d）均匀铁磁顺磁相变](#d均匀铁磁顺磁相变)
     - [定理 2.8：零外场下的铁磁顺磁相变](#定理-28零外场下的铁磁顺磁相变)
     - [一维不出现铁磁顺磁相变（无自发磁化）](#一维不出现铁磁顺磁相变无自发磁化)
     - [二维的轮廓权重表示（Contour representation of the Gibbs weight）](#二维的轮廓权重表示contour-representation-of-the-gibbs-weight)
@@ -53,10 +55,17 @@
     - [定理 2.10 的磁化比较](#定理-210-的磁化比较)
 - [6. 补充内容](#6-补充内容)
   - [（a）术语翻译](#a术语翻译)
+  - [（b）一些其他的自旋模型简介](#b一些其他的自旋模型简介)
+    - [SOS 模型](#sos-模型)
+    - [XY 模型与 BKT 相变](#xy-模型与-bkt-相变)
+    - [XYZ 模型（Heisenberg 模型）](#xyz-模型heisenberg-模型)
+    - [Potts 模型](#potts-模型)
+    - [反射正性（RP，reflection positivity）](#反射正性rpreflection-positivity)
+    - [带周期性边界条件的 Ising 模型](#带周期性边界条件的-ising-模型)
 - [7. 期末考试题目](#7-期末考试题目)
   - [整体设定](#整体设定)
   - [Problem 1](#problem-1)
-  - [Problem 2](#problem-2)
+  - [Problem 2 （圆柱上的 Ising 模型）](#problem-2-圆柱上的-ising-模型)
   - [Problem 3](#problem-3)
   - [Problem 4](#problem-4)
   - [Problem 5 （Peierls 估计）](#problem-5-peierls-估计)
@@ -98,7 +107,7 @@
 
 注意要以量子力学的观点来理解微观统计物理。
 
-- 我们考虑的自旋系统是一个量子系统，在固定时刻处于一个特定且确定的量子叠加态（构型叠加态），每个构型对应相空间的一个量子态，而相空间上具有相应的“构型概率分布”（测度）。
+- 我们考虑的自旋系统是一个量子系统，在固定时刻处于一个特定且确定的量子叠加态（构型叠加态，可以是纯态也可以是混合态，用密度矩阵刻画；但为简单起见，对经典 Ising 模型我们不妨假设自旋系统处于纯叠加态，因为经典 Ising 理论所研究的物理量只依赖不同构型的概率），每个构型对应相空间的一个量子态，而相空间上具有相应的“构型概率分布”（测度）。
 - 在每个时刻系统不一定恰好处于某个构型对应的量子纯态（而是所有构型的叠加态），但如果人们去观测，则得到的某个准确的构型是系统坍缩之后的结果（就像偏振光的观测一样），当然是以不同概率观测到不同范围内的结果。
 
 - Ising 模型相关内容梳理如下：
@@ -108,9 +117,9 @@
 |目标|研究铁磁相变与自旋系统热平衡态|
 |相变序参量|磁化强度 $m$（磁化矢量）|
 |系统的选择|宏观小微观大的介观体积元，然后从微观的角度来看简单等同于 $\Z^{d}$，每个格点处放一个 $\mathbb{S}^{n-1}$ 里的自旋矢量（$O(n)$ 模型；注意 Ising 模型就是 $O(1)$ 模型）；以下主要考虑 Ising 模型|
-|磁化强度 $m$ 的计算|有限区域的平均磁化为 $\|V\|^{-1}\sum_{x\in V}\langle\pi_x\rangle_{\beta,J,h;V}^{\eta}$；而单点磁化为 $\langle\pi_x\rangle = \mu(\pi_x = 1) - \mu(\pi_x = -1)$，其中 $\mu$ 是自旋系统热平衡态对应的一个无限体积 Gibbs 测度，而 $\pi_x$ 是点 $x$ 处的示性随机变量|
+|磁化强度 $m$ 的计算|带边界条件 $\eta$ 的有限区域平均磁化为 $\|V\|^{-1}\sum_{x\in V}\langle\pi_x\rangle_{\beta,J,h;V}^{\eta}$；而单点磁化为 $\langle\pi_x\rangle = \mu(\pi_x = 1) - \mu(\pi_x = -1)$，其中 $\mu$ 是自旋系统热平衡态对应的一个无限体积 Gibbs 测度，而 $\pi_x$ 是点 $x$ 处取值为 $\pm 1$ 的随机变量|
 |构型空间| $\Omega = \{-1,+1\}^{\Z^{d}}$ 取乘积拓扑（可度量化，且紧致），配备 Borel $\sigma$-代数|
-|构型空间上的哈密顿量 $H$ |$H(\sigma) = -\sum_{x\sim y}J_{xy}\sigma_x\sigma_y - \sum_{x}h_x\sigma_x$；其中 $J_{xy}\ge 0$ 代表最近邻模型的铁磁相互作用，而 $h_x$ 是逐点外磁场；$x\sim y$ 表示最近邻边|
+|构型空间上的哈密顿量 $H$ |（形式表达式求和）$H(\sigma) = -\sum_{x\sim y}J_{xy}\sigma_x\sigma_y - \sum_{x}h_x\sigma_x$；其中 $J_{xy}\ge 0$ 代表最近邻模型的铁磁相互作用，而 $h_x$ 是逐点外磁场；$x\sim y$ 表示最近邻边|
 |有限体积 Gibbs 测度|明确边界条件与边集；定义有限区域带边界条件的哈密顿量 $H$；进而得到有限体积 Gibbs 条件分布 $\sim \exp^{-\beta H}$，其中 $\beta$ 是逆温度；注意只要给定了 Ising 模型的参数（相互作用 $J$、外磁场 $h$、逆温度 $\beta$）以及有界区域和边界条件，那么有限体积 Gibbs 分布就唯一确定了（但无限体积 Gibbs 测度不一定唯一）|
 |构型空间上的无限体积 Gibbs 测度| Borel 可测空间 $\Omega$ 上的所有满足 DLR 条件的概率测度称为**无限体积 Gibbs 测度**；某种意义上无限体积 Gibbs 测度可以通过固定边界条件的有限体积 Gibbs 测度取极限得到（$V_n \nearrow \Z^{d}$），当然要取收敛子列，但极限不一定唯一；所有无限体积 Gibbs 测度构成的集合记为 $\mathcal{G}$，是非空弱紧凸集，包含 $\mu^{+}$（对应全正边界条件） 和 $\mu^{-}$（对应全负边界条件）；有了测度就自然可以计算期望和磁化等|
 |自旋系统热平衡态|我们认为：自旋系统的每个热平衡态由一个无限体积 Gibbs 测度表征；所以这门课的核心任务就是确定 Ising 模型（或其他模型）上所有无限体积 Gibbs 测度的性质，由此研究（自发）磁化、铁磁顺磁相变和温度的关系等|
@@ -124,7 +133,9 @@
 - 顺磁：不具有自发磁化
 - 铁磁-顺磁相变：温度高于居里点为顺磁，温度低于居里点为铁磁（材料维数 $d\ge 2$）；相变过程有某种对称性破缺。
 - 均匀 Ising 模型里（最大）磁化（magnetization）定义为 
-$m^{*}(\beta) = \langle\pi_0\rangle^{+} = \mu^{+}(\pi_0 = 1) - \mu^{+}(\pi_0= -1)$；高温时铁磁相互作用影响不大，各构型概率趋于一致，自发磁化为 $0$；而低温时，系统更倾向于能量最低的基态构型；若考虑 $+$ 边界条件，则低温时系统倾向于全是 $+$ 自旋的构型，此时自发磁化为 $1$。
+
+$$m^{*}(\beta) = \langle\pi_0\rangle^{+} = \mu^{+}(\pi_0 = 1) - \mu^{+}(\pi_0= -1)\in[0,1].$$
+零场高温时铁磁相互作用影响不大，各构型概率趋于一致，自发磁化为 $0$；而低温时，系统更倾向于能量最低的基态构型；若考虑 $+$ 边界条件，则零场低温时系统倾向于全是 $+$ 自旋的构型，此时自发磁化趋于 $1$。
 - 对均匀 Ising 模型，当维数 $d\ge 2$ 且外磁场为零时，随温度 $T=\beta^{-1}$ 的增大（即 $\beta$ 减小），自发磁化 $m^{*}(\beta)$ 会从 $1$ 开始下降，当温度到达居里点时，$m^{*}(\beta)$ 会下降到 $0$，之后一直为 $0$。
 
 
@@ -147,11 +158,11 @@ $m^{*}(\beta) = \langle\pi_0\rangle^{+} = \mu^{+}(\pi_0 = 1) - \mu^{+}(\pi_0= -1
 
 ### 设定与记号
 
-取 $d\ge1$，在 $\mathbb Z^d$ 上考虑最近邻 Ising 模型，固定有限耦合 $J_{xy}\ge0$、有限实外场 $h_x$ 和有限逆温度 $\beta\ge0$。下述性质也适用于一般情形 $J_{xy}\in\R$，证明只用到相互作用的局部性。
+取 $d\ge1$，在 $\mathbb Z^d$ 上考虑最近邻 Ising 模型，固定有限耦合 $J_{xy}\ge0$、有限实外场 $h_x$ 和有限逆温度 $\beta\ge0$。下述性质也适用于一般情形 $J_{xy}\in\R$，因为证明只用到相互作用的局部性。
 
-记全格构型空间为 $\Omega=\{-1,+1\}^{\mathbb Z^d}$，坐标映射为 $\pi_x(\sigma)=\sigma_x$，$\pi_V$ 表示 $V$ 上全部坐标的限制。
+- 记全格构型空间为 $\Omega=\{-1,+1\}^{\mathbb Z^d}$，坐标映射为 $\pi_x(\sigma)=\Pi_x(\sigma)=\sigma_x$，而 $\Pi_A$ 表示有限区域 $A$ 上全部坐标的限制映射。
 
-对有限区域 $V$，记 $V^c=\mathbb Z^d\setminus V$，令 $E_V^b$ 为至少有一个端点在 $V$ 内的无序最近邻边集。给定外部构型 $\eta_{V^c}$ 后，允许的完整构型组成 $\Omega_V^\eta=\{\sigma\in\Omega:\sigma_{V^c}=\eta_{V^c}\}$。有限体积能量和 Gibbs 测度为
+- 对有限区域 $V$，记 $V^c=\mathbb Z^d\setminus V$，令 $E_V^b$ 为至少有一个端点在 $V$ 内的无序最近邻边集。给定外部构型 $\eta_{V^c}$ 后，允许的完整构型组成 $\Omega_V^\eta=\{\sigma\in\Omega:\sigma_{V^c}=\eta_{V^c}\}$。有限体积能量和 Gibbs 测度为
 $$
 H_V^\eta(\sigma)=-\sum_{\{x,y\}\in E_V^b}J_{xy}\sigma_x\sigma_y-\sum_{x\in V}h_x\sigma_x,
 \qquad
@@ -162,12 +173,14 @@ $$
 
 ### 区域 Markov 性质（domain Markov property）
 
-取有限区域 $V\subseteq W$ 和固定的 $W$ 外部构型 $\eta_{W^c}$。若 $s_0\in\{-1,+1\}^{W\setminus V}$ 指定了 $W\setminus V$ 上的自旋，将  $\eta_{W^c}$ 和 $s_0$  拼成一个 $V$ 外部构型 $(\eta\cup s_0)_{V^c}$。则对任意 $s\in\{-1,+1\}^V$，
+- 取有限区域 $V\subseteq W$ 和固定的 $W$ 外部构型 $\eta_{W^c}$。若 $s_0\in\{-1,+1\}^{W\setminus V}$ 指定了 $W\setminus V$ 上的自旋，将  $\eta_{W^c}$ 和 $s_0$  拼成一个 $V$ 外部构型 $(\eta\cup s_0)_{V^c}$。则区域 Markov 性质说的是：对任意 $s\in\{-1,+1\}^V$，
 $$
-\mu_W^\eta\bigl(\pi_V=s\mid\pi_{W\setminus V}=s_0\bigr)
-=\mu_V^{\eta\cup s_0}(\pi_V=s).
+\mu_W^\eta\bigl(\Pi_V=s\mid\Pi_{W\setminus V}=s_0\bigr)
+=\mu_V^{\eta\cup s_0}(\Pi_V=s).
 $$
-所有允许构型的权重严格为正，因此这里的条件事件有正概率。固定 $s_0$ 与 $\eta_{W^c}$ 后，$H_W^\eta$ 中随 $V$ 内自旋变化的部分恰是 $H_V^{\eta\cup s_0}$。其余能量项给每种 $V$ 内构型的权重乘上同一个因子，归一化时该因子约去。对最近邻模型，右侧分布只依赖外顶点边界 $\partial^{\mathrm{out}}V=\{y\notin V:\exists x\in V,\ y\sim x\}$ 上的自旋。
+所有允许构型的权重严格为正，因此这里的条件事件有正概率。
+
+- 固定 $s_0$ 与 $\eta_{W^c}$ 后，$H_W^\eta$ 中随 $V$ 内自旋变化的部分恰是 $H_V^{\eta\cup s_0}$。其余能量项给每种 $V$ 内构型的权重乘上同一个因子，归一化时该因子约去。对最近邻模型，右侧分布只依赖外顶点边界 $\partial^{\mathrm{out}}V=\{y\notin V:\exists x\in V,\ y\sim x\}$ 上的自旋。
 
 ### Gibbs 核的一致性 
 
@@ -179,12 +192,25 @@ $$
 
 ## （c）局部函数
 
-- 定义：
+- **定义：** 若存在有限集合 $S\subseteq\mathbb Z^d$，使得 $\sigma|_S=\tau|_S$ 时总有 $f(\sigma)=f(\tau)$，则称 $f:\Omega\to\mathbb R$ 为**局部函数**。能决定 $f$ 的取值的最小坐标集 $S$ 称为它的**支撑集**，记为 $\operatorname{supp}(f)$。例如，
 
-- 局部函数的 Fourier 展开：对任意局部函数 $f$，考虑系数 $\hat{f}_A=\mathbb{E}(f\pi_A)$，其中 $A$ 取遍 $\operatorname{supp}(f)$ 的所有子集，则
-$$
-f=\sum_{A\subseteq \operatorname{supp}(f)}\hat{f}_A \pi_A.
-$$
+  $$
+  \operatorname{supp}(\pi_x)=\{x\},\qquad
+  \operatorname{supp}(\pi_x\pi_y)=\{x,y\}\quad(x\ne y).
+  $$
+
+- **局部函数的 Fourier 展开：** 假设 $f\colon\Omega\rightarrow\R$ 是局部函数，记 $S=\operatorname{supp}(f)$，将 $f$ 视为 $\{-1,+1\}^S$ 上的函数。对 $A\subseteq S$，写 $\pi_A(\sigma)=\prod_{x\in A}\sigma_x$，其中 $\pi_\varnothing=1$。记 $\nu_S$ 为 $S$ 上独立且等概率取 $\pm1$ 的自旋乘积测度，则有如下展开式：
+
+  $$
+  f=\sum_{A\subseteq S}\widehat f_A\,\pi_A,
+  $$
+其中系数 $\widehat f_A$ 由下述表达式给出：
+  $$
+  \widehat f_A=\mathbb E_{\nu_S}[f\pi_A]
+  =2^{-|S|}\sum_{\sigma\in\{-1,+1\}^S}f(\sigma)\pi_A(\sigma).
+  $$
+
+  注意当 $A=B$ 时，$\pi_A\pi_B=1$。当 $A\ne B$ 时，$\pi_A\pi_B=\pi_{A\triangle B}$ 在 $\nu_S$ 下的期望为零。因此这 $2^{|S|}$ 个乘积函数 $\{\pi_A\}_{A\subseteq S}$ 构成该有限函数空间的一组标准正交基，故 $f$ 的展开唯一。
 
 ## （d）GKS 不等式与关联不等式
 
@@ -202,9 +228,9 @@ $$
 \pi_{x,y}=\pi_{\{x,y\}}=\pi_x\pi_y\quad(x\ne y).
 $$
 
-由于 $\sigma_x^2=1$，则对任意 $A,B\subseteq V$ 都有 $\pi_A\pi_B=\pi_{A\triangle B}$，其中 $A\triangle B$ 是对称差集。
+由于 $\sigma_x^2=1$，故对任意 $A,B\subseteq V$ 都有 $\pi_A\pi_B=\pi_{A\triangle B}$，其中 $A\triangle B$ 是对称差集。
 
-- 设 $J_{xy}$ 和 $h_x$ 分别是物理耦合与物理外场，$\beta\in[0,\infty)$ 是逆温度。对于跨界最近邻边 $\{x,y\}$，其中 $x\in V$、$y\notin V$，能量项 $-J_{xy}\sigma_x\eta_y$ 可以并入 $x$ 处的外场。因此对 $x\in V$，我们定义如下的**有效外场** $b_x^\eta$，并写出有限体积能量及分布：
+- 设 $J_{xy}$ 和 $h_x$ 分别是物理耦合与物理外场，$\beta\in[0,\infty)$ 是逆温度。对于跨界最近邻边 $\{x,y\}$，其中 $x\in V$、$y\notin V$，能量项 $-J_{xy}\sigma_x\eta_y$ 可以并入 $x$ 处的外场。因此对 $x\in V$，我们定义如下的**有效外场** $b_x^\eta$，并写出有限体积能量和有限体积条件 Gibbs 分布：
 
 $$
 \begin{aligned}
@@ -314,7 +340,7 @@ $$
 ### Gibbs 期望求导与参数单调性
 
 以下是有限体积 Gibbs 测度的一些一般性的讨论：
-1. 固定 $\beta$ 和边界条件，令能量 $H_t(\sigma)$ 依赖实参数 $t$，并取与 $t$ 无关的可观测量 $F$。写
+1. 固定 $\beta$ 和边界条件，令能量 $H_t(\sigma)$ 光滑依赖实参数 $t$，并取与 $t$ 无关的可观测量 $F$。写
 
 $$
 Z_t=\sum_{\sigma\in \Omega_V} e^{-\beta H_t(\sigma)},\qquad
@@ -322,7 +348,7 @@ Z_t=\sum_{\sigma\in \Omega_V} e^{-\beta H_t(\sigma)},\qquad
 \langle F\rangle_t=\sum_{\sigma\in\Omega_V} F(\sigma)\mu_t(\{\sigma\}).
 $$
 
-有限和可以逐项求导。指数的导数带下来 $-\beta\,\partial_t H_t(\sigma)$，而配分函数的对数导数为 $\partial_t Z_t/Z_t=-\beta\langle\partial_t H_t\rangle_t$。于是商法则给出
+（有限和可以逐项求导。）指数的导数带下来 $-\beta\,\partial_t H_t(\sigma)$，而配分函数的对数导数为 $\partial_t Z_t/Z_t=-\beta\langle\partial_t H_t\rangle_t$。于是商法则给出
 
 $$
 \partial_t\mu_t(\{\sigma\})=-\beta\,\mu_t(\{\sigma\})
@@ -403,13 +429,13 @@ $$
 $$
 m^{*}(\beta)=\langle\pi_0\rangle^{+}=\lim_{n\rightarrow\infty}\langle\pi_0\rangle_{\beta,J,0;V_n}^{+}\ge 0
 $$
-存在，称为该自旋的 Ising 模型（给定铁磁相互作用 $J$ 和零外场 $h=0$）的自发磁化强度。
+存在，称为该自旋的 Ising 模型（给定铁磁相互作用 $J$ 和零外场 $h=0$）在原点处的自发磁化强度。若外场为零且铁磁相互作用均匀，则 Ising 模型在不同点处的自发磁化相同，称为该自旋 Ising 模型的自发磁化强度。
 
 - 注意到，对全负边界条件 $-$，我们有：
 $$
 \langle\pi_0\rangle^{-}=\lim_{n\rightarrow\infty}\langle\pi_0\rangle_{\beta,J,0;V_n}^{-}=-\lim_{n\rightarrow\infty}\langle\pi_0\rangle_{\beta,J,0;V_n}^{+}=-m^{*}(\beta)\leq 0.
 $$
-特别的，此时 “$\langle\pi_0\rangle^{+}=\langle\pi_0\rangle^{-}$” 等价于 “$m^{*}(\beta)=0$”，即自旋系统无自发磁化，为顺磁态。
+特别的，此时 “$\langle\pi_0\rangle^{+}=\langle\pi_0\rangle^{-}$” 等价于 “$m^{*}(\beta)=0$”，即（均匀）自旋系统无自发磁化，为顺磁态。
 
 # 4. 无限体积 Gibbs 测度
 
@@ -418,7 +444,48 @@ $$
 - 每个无限体积 Gibbs 测度对应于该自旋 Ising 模型的一个热平衡态（这是 Ising 模型的基本假设和出发点）；
 - 所有无限体积 Gibbs 测度构成的集合记为 $\mathcal{G}$ 或 $\mathcal{G}_{\beta,J,h}$。
 
-## （a）`$\mathcal{G}$` 上的序关系
+## （a）DLR 条件
+
+  DLR 是 **Dobrushin–Lanford–Ruelle** 的缩写，英文全称为 **Dobrushin–Lanford–Ruelle equations**。它要求无限体积测度在给定有限区域外的自旋后，区域内的条件分布与使用该外部构型作为边界条件的有限体积 Gibbs 分布一致。
+
+  - 具体来说，固定 $d\ge1$、有限逆温度 $0\le\beta<\infty$、有限的最近邻耦合 $J_{xy}\ge0$ 和物理外场 $h_x\in\mathbb R$。记 $\Omega=\{-1,+1\}^{\mathbb Z^d}$，$\Pi_U(\sigma)=(\sigma_x)_{x\in U}$ 为到坐标顶点集 $U$ 的投影，$\mathcal F_U=\sigma(\Pi_U)$ 为这些坐标生成的 $\sigma$ 代数。全格的 Borel $\sigma$ 代数是 $\mathcal F=\mathcal F_{\mathbb Z^d}$。
+
+  - 对有限区域 $V\subset\mathbb Z^d$，令 $V^c=\mathbb Z^d\setminus V$。给定外部自旋 $\Pi_{V^c}(\eta)$ 后，对每个内部构型 $s\in\{-1,+1\}^V$，将 $s$ 和 $\Pi_{V^c}(\eta)$ 拼接成完整构型 $\widetilde\sigma$。记 $E_V^b$ 为至少有一个端点在 $V$ 内的无序最近邻边集。有限体积 Gibbs 概率为
+
+  $$
+  \begin{aligned}
+  H_V^\eta(s)&=-\sum_{\{x,y\}\in E_V^b}J_{xy}\widetilde\sigma_x\widetilde\sigma_y
+  -\sum_{x\in V}h_xs_x,\\
+  \mu_V^\eta(\Pi_V=s)&=\frac{e^{-\beta H_V^\eta(s)}}{Z_V^\eta},
+  \qquad
+  Z_V^\eta=\sum_{t\in\{-1,+1\}^{V}}e^{-\beta H_V^\eta(t)}.
+  \end{aligned}
+  $$
+
+  - 概率测度 $\mu$ 满足 **DLR 条件**，当且仅当对每个有限区域 $V$ 和每个 $s\in\{-1,+1\}^V$，
+
+  $$
+  \mu\bigl(\Pi_V=s\mid\mathcal F_{V^c}\bigr)(\eta)
+  =\mu_V^\eta(\Pi_V=s)
+  \qquad\text{对 }\mu\text{-几乎处处的 }\eta\in\Omega.
+  $$
+
+  左侧是给定全部外部自旋后的条件概率。
+  
+  >注：DLR 条件也可以用积分来定义：对每个由外部自旋决定的事件 $B\in\mathcal F_{V^c}$，有
+  >$$
+  >\mu\bigl(B\cap\{\Pi_V=s\}\bigr)
+  >=\int_B\mu_V^\eta(\Pi_V=s)\,\mu(d\eta).
+  >$$
+  >若用前文的 Gibbs 核 $\gamma_V(\eta,\cdot)=\mu_V^\eta$，其中 $\mu_V^\eta$ 视为外部坐标固定的全格测度，则等价地可写成对每个有限 $V$ 都有 $\mu\gamma_V=\mu$。即对每个有界 Borel 可测函数 $f:\Omega\to\mathbb R$，
+  >$$
+  >\int_\Omega(\gamma_V f)(\eta)\,\mu(d\eta)=\int_\Omega f(\sigma)\,\mu(d\sigma),
+  >\qquad
+  >(\gamma_V f)(\eta)=\int_\Omega f(\sigma)\,\gamma_V(\eta,d\sigma).
+  >$$
+  >这个等式表示先从 $\mu$ 抽一份完整构型，再保留 $V^c$ 上的自旋，并按相应的有限体积 Gibbs 分布重抽 $V$ 内的自旋，所得完整构型仍服从 $\mu$。
+
+## （b）`$\mathcal{G}$` 上的序关系
 
 本节考虑 $\mathbb Z^d$ 上的最近邻铁磁 Ising 模型，其中 $d\ge1$，$0\le\beta<\infty$，每条边的物理耦合 $J_{xy}\ge0$ 且有限，每个点的物理外场 $h_x\in\mathbb R$。
 
@@ -452,7 +519,7 @@ $$
 
 等价地，可以把 $\mu$ 和 $\nu$ 实现为同一概率空间上的两个随机构型 $X\sim\mu$、$Y\sim\nu$，使 $\mathbb P(X_x\le Y_x,\ \forall x)=1$。这种联合分布称为**有序耦合**。从有序耦合取期望可直接得到随机序。反过来，随机序给出每个有限窗口上的随机序，由 Strassen 定理可在窗口内构造有序耦合。将其延拓为具有原边缘 $\mu,\nu$ 的全格耦合，再沿穷尽窗口取弱子列极限。构型对空间紧致，每个坐标上的有序事件是闭集，所以极限在每个坐标几乎必然有序。格点可数，于是同时在所有坐标有序。
 
-5. 在有序耦合下，一点上发生分歧时，只有 $(X_x,Y_x)=(-1,+1)$ 这种可能（其他情况都是概率 $0$，且此时 $Y_x-X_x=2$），因此
+5. 在有序耦合下，一点上发生分歧时，只有 $(X_x,Y_x)=(-1,+1)$ 这种可能（注意另一种情况 $(X_x,Y_x)=(+1,-1)$ 的概率为 $0$），且此时 $Y_x-X_x=2$，因此
 
 $$
 \mathbb P(X_x\ne Y_x)
@@ -481,7 +548,7 @@ $$
 \mu_V^\eta\preceq\mu_V^\xi.
 $$
 
-证明可用共同随机数进行单点更新。给两套内部构型选取逐点有序的初值，每一步选同一个 $x\in V$，抽取同一个均匀随机数 $U\in[0,1]$，各自按 $U\le p_x$ 更新为 $+1$，否则更新为 $-1$。下方构型的 $p_x$ 不大于上方构型的 $p_x$，所以更新保持逐点序。有限参数保证单点取正和取负的概率都严格大于零，两条有限状态链各自不可约且非周期，各自的 Gibbs 分布由单点条件重抽保持不变。令更新步数趋于无穷，并取联合分布的收敛子列，就得到 Gibbs 分布的有序耦合。相同的论证也表明，固定耦合和边界而逐点增加外场时，测度按随机序增大。
+证明可用共同随机数进行单点更新。给两套内部构型选取逐点有序的初值，每一步独立地从 $V$ 中均匀抽取一个格点 $x$，两条链共同更新该点，并共享一个与选点独立的均匀随机数 $U\in[0,1]$，各自按 $U\le p_x$ 更新为 $+1$，否则更新为 $-1$。下方构型的 $p_x$ 不大于上方构型的 $p_x$，所以更新保持逐点序。每个格点以概率 $1/|V|>0$ 被选中。有限参数保证被选中的自旋取正和取负的条件概率都严格为正。因此，对每条链，依次选取各格点并把自旋更新为目标值，就能以正概率从任意构型到达任意目标构型，故链不可约。一次更新也能以正概率保留当前自旋，因此每个构型都有正概率一步回到自身，故链非周期。各自的 Gibbs 分布由单点条件重抽保持不变。令更新步数趋于无穷，并取联合分布的收敛子列，就得到 Gibbs 分布的有序耦合。相同的论证也表明，固定耦合和边界而逐点增加外场时，测度按随机序增大。
 
 这个比较不同于上一节的 GKS 自旋乘积单调性。随机序直接比较的是递增函数。边界单调性允许任意实外场和任意固定边界，不要求有效外场非负。
 
@@ -548,9 +615,9 @@ $$
 
 - 在**零场条件**下（不需要是均匀铁磁相互作用），全局自旋翻转交换 $\mu^+$ 与 $\mu^-$。若 $\mu^+$ 与 $\mu^-$ 不相同，则此时出现了铁磁态相对于顺磁态（$\mu^+ = \mu^-$）的对称性破缺。
 
-- 在零场条件下，记 $m^*(\beta)=\mu^+(\pi_0)$，则 $\mu^-(\pi_0)=-m^*(\beta)$，故此时无限体积 Gibbs 测度的唯一性（即 $\mathcal{G}$ 是单点集）等价于 $m^*(\beta)=0$。若 $m^*(\beta)>0$，两种正负极限给事件 $\{\pi_0=+1\}$ 的概率之差恰为 $m^*(\beta)$，这是原点保留边界记忆的一个定量表达。对 $d\ge2$ 的均匀零场最近邻模型，这发生在 $\beta>\beta_c(d)$ 时。对 $d=1$，每个有限 $\beta$ 均唯一。一般外场下，自旋翻转同时把 $h$ 变为 $-h$，因此适用的是同场正负磁化相等的判据。
+- 在零场条件下，记 $m^*(\beta)=\mu^+(\pi_0)$，则 $\mu^-(\pi_0)=-m^*(\beta)$。若同时假设均匀铁磁相互作用，则此时无限体积 Gibbs 测度的唯一性（即 $\mathcal{G}$ 是单点集）等价于 $m^*(\beta)=0$。若 $m^*(\beta)>0$，两种正负极限给事件 $\{\pi_0=+1\}$ 的概率之差恰为 $m^*(\beta)$，这是原点保留边界记忆的一个定量表达。对 $d\ge2$ 的均匀零场最近邻模型，这发生在 $\beta>\beta_c(d,J)$ 时。对 $d=1$ 的均匀零场最近邻模型，每个有限 $\beta$ 下无限体积 Gibbs 测度均唯一。一般外场下，自旋翻转同时把 $h$ 变为 $-h$，因此适用的是同场正负磁化相等的判据。
 
-## （b）均匀最近邻铁磁相互作用及均匀外场 Ising 模型
+## （c）均匀最近邻铁磁相互作用及均匀外场 Ising 模型
 
 ### 纯态
 这里我们假定 $J_{xy}\equiv J\ge 0$ 是常数，而 $h_x\equiv h\in\R$ 也是常数。
@@ -569,25 +636,25 @@ $$
 
 
 ### 纯态的个数
-以下都取有限逆温度 $\beta\in [0,\infty)$，且只考虑均匀铁磁相互作用 $J$、均匀外场 $h$：
+以下都取有限逆温度 $\beta\in [0,\infty)$，且只考虑均匀铁磁相互作用 $J>0$、均匀外场 $h$：（注意 $\beta_c(d,J)=\beta_c(d,1)/J$）
 
 | 维数 | 参数条件 | $\mathcal G_{\beta,J,h}$ 的性质 |
 |---|---|---|
-| $d\ge1$ | $h\ne0$，任意有限 $\beta$ | **单点**。Lee–Yang 定理给出压强关于非零外场的解析性，由此得到唯一性。 |
+| $d\ge1$ | $h\ne0$，任意有限 $\beta$ | **单点**。当 $\beta>0$ 时 Lee–Yang 定理给出压强关于非零外场的解析性，由此得到唯一性。 |
 | $d=1$ | $h=0$，任意有限 $\beta$ | **单点**。一维最近邻模型没有有限温度相变。 |
-| $d\ge2$ | $h=0,\ \beta \leq \beta_c(d)$ | **单点**。正负边界给出相同极限，均匀最近邻模型在临界点的自发磁化为零。|
-| $d=2$ | $h=0,\ \beta >\beta_c(2)$ | **恰好是一条线段** $\operatorname{conv}\{\mu^+,\mu^-\}$。Aizenman–Higuchi 定理给出完整分类。 |
-| $d\ge3$ | $h=0,\ \beta >\beta_c(d)$ | **包含线段** $\operatorname{conv}\{\mu^+,\mu^-\}$。在充分低温时，还有线段之外的界面纯相，例如 Dobrushin 态。 |
+| $d\ge2$ | $h=0,\ \beta \leq \beta_c(d,J)$ | **单点**。正负边界给出相同极限，均匀最近邻模型在临界点的自发磁化为零。|
+| $d=2$ | $h=0,\ \beta >\beta_c(2,J)$ | **恰好是一条线段** $\operatorname{conv}\{\mu^+,\mu^-\}$。Aizenman–Higuchi 定理给出完整分类。 |
+| $d\ge3$ | $h=0,\ \beta >\beta_c(d,J)$ | **包含线段** $\operatorname{conv}\{\mu^+,\mu^-\}$。在充分低温时，还有线段之外的界面纯相，例如 Dobrushin 态。 |
 
 | 条件 | 纯态的个数 |
 |---|---|
 | $d\ge1$，均匀外场 $h\ne0$ | **一个**，因为无限体积 Gibbs 测度唯一 |
 | $d=1$，$h=0$ | **一个**，对每个有限 $\beta$ 都唯一 |
-| $d\ge2$，$h=0$，$\beta\le\beta_c(d)$ | **一个**，包括临界点 |
-| $d=2$，$h=0$，$\beta>\beta_c(2)$ | **恰好两个**，即 $\mu^+$ 和 $\mu^-$。Aizenman–Higuchi 定理说明其余 Gibbs 测度都是两者的混合 |
+| $d\ge2$，$h=0$，$\beta\le\beta_c(d,J)$ | **一个**，包括临界点 |
+| $d=2$，$h=0$，$\beta>\beta_c(2,J)$ | **恰好两个**，即 $\mu^+$ 和 $\mu^-$。Aizenman–Higuchi 定理说明其余 Gibbs 测度都是两者的混合 |
 | $d\ge3$，$h=0$，$\beta$ 充分大 | **至少可数无限多个**，包括不同高度的 Dobrushin 界面纯态 |
 
-## （c）均匀铁磁顺磁相变
+## （d）均匀铁磁顺磁相变
 
 - （高温）顺磁：paramagnetism
 - （低温）铁磁：ferromagnetism
@@ -620,7 +687,7 @@ m^*(\beta)=\mu^+_{\beta,J,0}(\pi_0)>0,
 \mu^-_{\beta,J,0}(\pi_0)=-m^*(\beta).
 $$
 
-正负边界被移到无穷远后，仍出现两个自发磁化相反的自旋平衡态。这是零场自发磁化和自旋翻转对称性破缺的表现。两个纯态的等权混合 $\frac{1}{2}(\mu^+ + \mu^-)$ 仍是无限体积 Gibbs 测度且自发磁化为零，因此判断某自旋系统是否存在有自发磁化的自旋平衡态，应看正边界极限的 $m^*(\beta)$ 是否 $>0$。
+正负边界被移到无穷远后，仍出现两个自发磁化相反的自旋平衡态。这是零场自发磁化和自旋翻转对称性破缺的表现。两个纯态的等权混合 $\frac{1}{2}(\mu^+ + \mu^-)$ 仍是无限体积 Gibbs 测度且磁化为零，因此判断某自旋系统是否存在有自发磁化的自旋平衡态，应看正边界极限的 $m^*(\beta)$ 是否 $>0$。
 
 - **适用范围。** 一维最近邻均匀铁磁 Ising 模型在任意有限逆温度下均唯一，没有这里的有限温度相变。在每个 $d\ge1$ 的均匀最近邻铁磁模型中，均匀非零外场下的唯一性由 Lee–Yang 定理结合上一小节的唯一性判据得到。
 
@@ -784,7 +851,7 @@ $$
 
 考虑 $\mathbb Z^d$ 上的均匀最近邻铁磁 Ising 模型，取 $d\ge2$、物理耦合为常数 $J>0$、零外场 $h=0$。在讨论正负两相之间的界面时，先取 $\beta>\beta_c(d,J)$（低温铁磁），再考察盒子扩大的极限。
 
-- 写格点为 $x=(u,z)$，其中 $u\in\mathbb Z^{d-1}$，$z=x_d$。对有限柱形盒子 $V=B\times[-L,L-1]$（区间只取整数点），在 $V^c\subset \Omega$ 上固定
+- 写格点为 $x=(u,z)$，其中 $u\in\mathbb Z^{d-1}$，$z=x_d$。对有限柱形盒子 $V=B\times[-L,L-1]$（区间只取整数点），记 $V^c=\mathbb Z^d\setminus V$。在盒外固定边界构型 $\eta^\pm\in\{-1,+1\}^{V^c}$，其取值为
 
 $$
 \eta^{\pm}_{(u,z)}=
@@ -872,7 +939,7 @@ $$
 
 ### 中点高度与整条界面碰到窗口
 
-讲义第 2.1 节（xi）的中文意思是，在二维标准盒子几何中，固定 $\beta>\beta_c(2,J)$，设 $K$ 是大小和位置都固定的有限窗口，则宏观开放轮廓 $\Gamma_N$ 满足 $\mathbb P(\Gamma_N\cap K\ne\varnothing)\to0$。有限盒子内仍可能出现相交。
+讲义第 2.1 节（xi）讨论的是二维零场模型。固定有限逆温度 $\beta>\beta_c(2,J)$，例如取整数盒子 $V_L=[-L,L]\times[-L,L-1]\cap\mathbb Z^2$，使横向长度 $N=2L+1$ 和竖向高度 $2L$ 同阶。水平 Dobrushin 边界将宏观开放轮廓 $\Gamma_N$ 的两端钉在左右侧边界的换号处，参考高度均为 $-\tfrac12$。对大小和位置都固定的有限窗口 $K$，有 $\mathbb P(\Gamma_N\cap K\ne\varnothing)\to0$，其中 $N\to\infty$。
 
 在高度图的玩具模型中，可以直接看出为什么需要整条路径的涨落。若 $K$ 覆盖中央列 $k_0=\lfloor N/2\rfloor$ 附近固定的横向范围 $R$ 和高度范围 $[-M,M]$，相交意味着
 
@@ -885,7 +952,7 @@ $$
 
 这里可用线性插值处理相邻列之间的线段，因而把横向范围放宽一列。布朗桥极限是连续过程，宽度为 $O(1/N)$ 的缩放横向区间上的高度振荡依概率趋零。因此相交要求缩放后的中点高度趋近于零。布朗桥中点分布在零处没有原子，故相交概率趋零。单点事件 $\{|H_{k_0}|\le M\}$ 只比较中点，推到整条路径与窗口相交时需要上式中的局部振荡控制。
 
-对真实二维 Ising 模型，在固定有限 $\beta>\beta_c(2,J)$、标准方盒与水平 Dobrushin 边界下，开放轮廓也有 $\sqrt N$ 尺度的横向于界面的涨落与布朗桥型极限。严格结论来自对整条开放轮廓的分析，还要控制回折和偏离有效高度轨迹的部分。实际的涨落系数由模型的界面张力决定，玩具模型的 $v$ 只用于上面的推导。
+对上述二维 Ising 开放轮廓，把水平方向按 $N$ 缩放，并把相对参考高度 $-\tfrac12$ 的竖直位移按 $\sqrt N$ 缩放，可得到乘以温度相关常数的布朗桥极限。严格结论来自对整条开放轮廓的分析，还要控制回折和偏离有效高度轨迹的部分。实际的涨落系数由模型的界面张力决定，玩具模型的 $v$ 只用于上面的推导。
 
 ### 体积极限里的正负相
 
@@ -986,7 +1053,27 @@ $$
 > Let $u(x)=\mathbb P(X_x\ne Y_x)$ be the probability that the two coupled spins disagree at site $x$.
 > 后文简写为 **the disagreement probability at site $x$** 即可。
 
+## （b）一些其他的自旋模型简介
 
+- ground state configuration
+- memory of boundary conditions
+- phase transition
+- broken of symmetry & symmetry group; discrete symmetry & continuous symmetry
+- rigidity
+- ......
+
+### SOS 模型
+
+### XY 模型与 BKT 相变
+
+### XYZ 模型（Heisenberg 模型）
+
+### Potts 模型
+
+### 反射正性（RP，reflection positivity）
+
+### 带周期性边界条件的 Ising 模型
+（Ising model on $\mathbb{T}^n$）
 
 # 7. 期末考试题目
 
@@ -1002,14 +1089,14 @@ $$
 
 ## Problem 1
 1. 取定 $z\in V$，计算：
-$$
-\mathbb{E}[\sigma_z\mid(\sigma_y)_{y\neq z}].
-$$
+  $$
+  \mathbb{E}[\sigma_z\mid(\sigma_y)_{y\neq z}].
+  $$
 
 2. 取定 $z\in V$，固定 $\beta\ge 0$ 和所有 $h_x\in\R$（$x\neq z$），计算：
-$$
-\lim_{h_z\rightarrow\infty}\langle \sigma_z\rangle_{G,\beta,h}.
-$$
+  $$
+  \lim_{h_z\rightarrow\infty}\langle \sigma_z\rangle_{G,\beta,h}.
+  $$
 
 > 解答：
 > 
@@ -1017,7 +1104,7 @@ $$
 > 
 > 记 $N(z)=\{y\in V:\{z,y\}\in E\}$ 为 $z$ 的相邻顶点集合，并令 
 > $$
-K_z(a)=h_z+\beta\sum_{y\in N(z)}a_y.
+> K_z(a)=h_z+\beta\sum_{y\in N(z)}a_y.
 > $$
 > 当 $\sigma_z=s\in\{-1,+1\}$ 时，Gibbs 指数中与 $s$ 有关的项之和是 $sK_z(a)$。每条与 $z$ 相接的边贡献 $\beta s a_y$，$z$ 处的外场贡献 $h_zs$。其余项在归一化条件概率时作为公因子约去，因此
 >
@@ -1056,7 +1143,57 @@ K_z(a)=h_z+\beta\sum_{y\in N(z)}a_y.
 > $$
 
 
-## Problem 2
+## Problem 2 （圆柱上的 Ising 模型）
+
+- 固定正整数 $n\ge 3$，记 $Z_n$ 是 $n$ 阶循环图（即 $n$ 个顶点的圈）。考虑有限图 $C_{N}=Z_n\times [-N,N]$ （第二个坐标只取整数），在 $C_N$ 的两端取全正边界条件，假设铁磁相互作用 $J=1$，外场 $h=0$。取定顶点 $z\in Z_n$ 和逆温度 $\beta$，计算
+$$
+\lim_{N\rightarrow\infty}\langle\sigma_{(z,0)}\rangle_{C_N,\beta,0}^{+}.
+$$
+
+
+> 解答：
+> 
+> 1. **记号与结论：** 将 $C_N$ 理解为循环图和整数路径的笛卡尔积，横向周期相接，纵向在第 $-N-1$ 层和第 $N+1$ 层固定全正自旋。整体设定要求简单图，通常的循环图取 $n\ge3$。若要保留 $n=1,2$，可以约定横截面分别为单点图和单边图。下面的证明适用于这两种情形。固定横截面的大小 $n$ 和有限逆温度 $0\le\beta<\infty$，所求极限为 $0$。
+>
+> 2. **把一整层当作一个状态：** 设 $S=\{-1,+1\}^{V(Z_n)}$，用 $s=(s_x)_{x\in V(Z_n)}\in S$ 表示一层的构型。定义层内和相邻两层之间的自旋和
+>
+> $$
+> A(s)=\sum_{\{x,y\}\in E(Z_n)}s_xs_y,
+> \qquad B(s,t)=\sum_{x\in V(Z_n)}s_xt_x.
+> $$
+>
+> 定义转移矩阵
+>
+> $$
+> T_{s,t}=\exp\!\left(\beta\left[\tfrac12 A(s)+B(s,t)+\tfrac12 A(t)\right]\right),
+> \qquad s,t\in S.
+> $$
+>
+> 将层内权重各分一半给左右两次转移，沿纵向乘起来后，每个内部层的 $A(s)$ 都被计入一次，每对相邻层的 $B(s,t)$ 也被计入一次。两个固定端层多出的半层因子与内部构型无关，会在归一化时约去。
+> 
+> 具体来说，若把全正层记作 $+$，令 $L=N+1$，则固定中间层为 $s$ 后，左右两段分别对各自的中间层求和，得到
+>
+> $$
+> \mathbb P_{C_N,\beta,0}^{+}(\text{第 }0\text{ 层为 }s)
+> =\frac{(T^L)_{+,s}(T^L)_{s,+}}{(T^{2L})_{+,+}}.
+> $$
+>
+> 3. **取纵向极限：** 因为 $n$ 固定且 $\beta$ 有限，$T$ 是有限维、对称且每个元素都严格为正的矩阵。由 Perron–Frobenius 定理，其最大特征值 $\lambda>0$ 是单特征值，其余特征值的绝对值严格小于 $\lambda$。取相应的正特征向量 $v$，归一化为 $\sum_{s\in S}v(s)^2=1$。由对称矩阵的谱分解，
+>
+> $$
+> \lambda^{-L}(T^L)_{s,t}\longrightarrow v(s)v(t).
+> $$
+>
+> 将这个极限代入中间层的概率公式，并用 $v(+)>0$ 约去公因子，可得该层的极限分布为 $v(s)^2$。
+>
+> 4. **用零场对称性计算磁化：** 因为 $A(-s)=A(s)$ 且 $B(-s,-t)=B(s,t)$，矩阵 $T$ 与整层自旋翻转交换。因此 $s\mapsto v(-s)$ 也是对应于 $\lambda$ 的归一化正特征向量。由唯一性，$v(-s)=v(s)$。在中间层的极限分布中，$s$ 和 $-s$ 的概率相同，而 $z$ 处的自旋符号相反，所以
+>
+> $$
+> \boxed{\lim_{N\to\infty}\langle\sigma_{(z,0)}\rangle_{C_N,\beta,0}^{+}
+> =\sum_{s\in S}s_z\,v(s)^2=0.}
+> $$
+>
+> 固定宽度的圆柱可以看成以整层为单点状态的一维链。转移矩阵的谱隙使两端全正边界对中间层的影响随 $N$ 衰减。这里的极限始终固定 $n$ 和 $\beta$。
 
 ## Problem 3
 
@@ -1137,7 +1274,7 @@ $$
 >
 > 道路之外的顶点现在都是零场下的孤立点。对它们求和产生的因子在归一化时约去，所以右侧只需在长度为 $\ell$ 的零场自由链上计算。
 > 
-> **第二步：** 令 $\tau_i=\sigma_{x_{i-1}}\sigma_{x_i}$。给定 $\sigma_{x_0}$ 和 $(\tau_1,\ldots,\tau_\ell)$ 后，可以用 $\sigma_{x_i}=\sigma_{x_{i-1}}\tau_i$ 逐个恢复整条链，因此这是一个一一对应。Gibbs 权重在新变量下分解为
+> **第二步：** （与 Problem 3 方法一致）令 $\tau_i=\sigma_{x_{i-1}}\sigma_{x_i}$。给定 $\sigma_{x_0}$ 和 $(\tau_1,\ldots,\tau_\ell)$ 后，可以用 $\sigma_{x_i}=\sigma_{x_{i-1}}\tau_i$ 逐个恢复整条链，因此这是一个一一对应。Gibbs 权重在新变量下分解为
 >
 > $$
 > \exp\!\left(\beta\sum_{i=1}^{\ell}\sigma_{x_{i-1}}\sigma_{x_i}\right)
@@ -1146,11 +1283,11 @@ $$
 >
 > 注意到 $\tau_1,\ldots,\tau_\ell$ 相互独立，各自的分布为 
 > $$
-\mathbb P(\tau_i=s)=e^{\beta s}/(2\cosh\beta)
+> \mathbb P(\tau_i=s)=e^{\beta s}/(2\cosh\beta)
 > $$
 > 其中 $s=\pm1$，故 $\mathbb E[\tau_i]=\tanh\beta$。
 > 
-> 又因为每个内点自旋在 $\prod_{i=1}^\ell\tau_i$ 中恰出现两次，且内旋平方为 $1$，所以
+> 又因为每个内点自旋在 $\prod_{i=1}^\ell\tau_i$ 中恰出现两次，且自旋平方为 $1$，所以
 >
 > $$
 > \langle\sigma_{x_0}\sigma_{x_\ell}\rangle_{P,0}
