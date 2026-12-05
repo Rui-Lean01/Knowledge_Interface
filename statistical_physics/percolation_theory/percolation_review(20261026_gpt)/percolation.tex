@@ -1,0 +1,3828 @@
+% 编译方式：XeLaTeX，连续编译两次。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{enumitem,needspace,fancyhdr,booktabs,longtable,array}
+\usepackage[hidelinks,unicode]{hyperref}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,
+  BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setlength{\parindent}{2em}
+\setlength{\parskip}{4pt}
+\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=3,pdftitle={伯努利渗流讲义中文导读：第1节至第4.3节}}
+\linespread{1.13}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 伯努利渗流讲义导读}
+\fancyhead[R]{\small 第1节：相变}
+\fancyfoot[C]{\thepage}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\conn}{\longleftrightarrow}
+\newcommand{\calnote}[1]{\par\noindent\textbf{校读说明：}#1\par}
+\newcommand{\source}[1]{\par\noindent{\small\textbf{原文位置：}#1。}\par}
+\title{伯努利渗流讲义中文导读\\[5pt]\large 第1节至第4.3节：概念解释、证明细节与原文校读}
+\author{依据 Hugo Duminil-Copin 的渗流入门讲义整理}
+\date{2026年10月26日}
+\begin{document}
+\maketitle
+\noindent\textbf{阅读范围。}本文依据文件 \texttt{2017percolation.pdf}，覆盖讲义第1节、第2.1--2.5节、第3.1--3.3节及第4.1--4.3节，即原文第2--28页的正文与相关习题；必要时补充第1页的记号。原文件首页标注日期实际为2018年10月7日。下文“原文位置”所用页码指原讲义页码，与原讲义 PDF 页序一致，不是本文的页码。
+
+\noindent\textbf{内容安排。}第1节介绍构型、概率空间与相变；第2.1--2.5节介绍单调耦合、相关不等式、关键边、Russo公式与遍历性；第3.1--3.3节讨论无限簇唯一性、渗流概率连续性与亚临界指数衰减；第4.1--4.3节讨论平面对偶、Kesten定理、RSW理论与共形不变性。各部分保留必要的英文术语，并按原文顺序解释定义、定理、证明与习题。
+
+\noindent\textbf{组织方式。}第1节作为一个完整主节，其基础概念、定理证明、习题与校读索引统一归入该节；后续每个讲义小节分别构成一个主节。目录列出这十二个阅读单元，PDF书签进一步展开小节、证明和习题标题。标题中的“第2.1节”等沿用原讲义编号，标题前自动生成的编号只表示本文的组织层级；定理、命题、习题和原文公式的编号仍沿用讲义。
+
+\noindent\textbf{校读约定。}校读说明区分明确的笔误、表述不严谨之处与证明中需要补充的步骤。对于需要额外引理、模型假设或技术论证的地方，明确说明已展开的内容与仍需补充的部分，不把证明思路当作已经完成的证明。各部分末尾的校读索引用于集中查阅。
+
+\clearpage
+\fancyhead[R]{\small 目录}
+\tableofcontents
+\clearpage
+\fancyhead[R]{\small 第1节：相变}
+\section{第1节：相变}
+\subsection{图、构型与簇}
+\source{第1页记号及第2页第1节开头}
+图 $G=(V,E)$ 由顶点集 $V$ 和无向边集 $E$ 组成。本文主要讨论最近邻格点图：
+\[
+ V=\ZZ^d,\qquad E=\{\{x,y\}:x,y\in\ZZ^d,\ |x-y|_2=1\}.
+\]
+每个顶点有 $2d$ 个邻居。讲义常用 $\ZZ^d$ 同时表示顶点集和这个图；$d=2$ 时称为方格（square lattice）。$\Lambda_n=[-n,n]^d$ 在格点语境中指其中的整数格点及相应最近邻边。
+
+一个渗流构型（percolation configuration）是
+\[
+ \omega=(\omega_e)_{e\in E}\in\{0,1\}^{E}.
+\]
+它给每条边指定一个状态：$\omega_e=1$ 表示开放，$\omega_e=0$ 表示关闭。由此保留所有顶点，只保留开放边，得到随机子图
+\[
+ (V,E(\omega)),\qquad E(\omega)=\{e\in E:\omega_e=1\}.
+\]
+这个子图的连通分支称为\textbf{簇}（cluster）。连接路径必须全部由开放边组成；即使一个顶点周围的边都关闭，它仍然构成一个单顶点簇。记 $C(x)$ 为包含 $x$ 的簇，$x\conn y$ 表示两者属于同一个开放簇。
+
+\textbf{图与构型的区别。}底层图规定哪些边可能存在；构型规定这些边中哪些开放。图通常固定，随机性来自边的状态。第1节研究的是\textbf{键渗流}（bond percolation），不是把顶点设为开放或关闭的点渗流。
+
+\subsection{伯努利渗流与无限乘积概率空间}
+\source{第2页第2--3段}
+伯努利渗流（Bernoulli percolation）规定：每条边独立地以概率 $p$ 开放，以概率 $1-p$ 关闭。其概率空间为
+\[
+ (\Omega,\mathcal F,\PP_p),\qquad
+ \Omega=\{0,1\}^{E},\qquad
+ \PP_p=\bigotimes_{e\in E}\operatorname{Bernoulli}(p).
+\]
+其中 $\mathcal F$ 由依赖有限条边的事件生成，称为乘积 $\sigma$ 代数；$\EE_p$ 表示对测度 $\PP_p$ 取期望。
+
+例如，若互异边 $e_1,\ldots,e_r$ 要求开放，另有互异边 $f_1,\ldots,f_s$ 要求关闭，且两组不相交，则
+\[
+ \PP_p(\omega_{e_i}=1\ (1\le i\le r),\ 
+          \omega_{f_j}=0\ (1\le j\le s))=p^r(1-p)^s.
+\]
+这里的乘法来自独立性。对于无限边集，不能未经解释就把单个构型的概率写成有限模型中的 $p^{|\omega|}(1-p)^{|E|-|\omega|}$；无限乘积测度应通过有限坐标的分布理解。
+
+\calnote{原文称 $\{0,1\}^{E}$ 为 ``probability space''，严格说它只是\textbf{样本空间}（sample space）；完整概率空间是三元组 $(\Omega,\mathcal F,\PP_p)$。这是术语精确性的修正，不影响原文的模型定义。}
+
+\Needspace{8\baselineskip}
+\subsection{无限簇事件为什么可测}
+\source{第2页关于无限簇事件的两个等式}
+讲义首先关心是否存在无限簇。一个含 $x$ 的簇无限，当且仅当它能到达任意远处。为了把这句话严谨地写成有限事件的极限，可采用
+\[
+ \{x\conn\infty\}
+ =\bigcap_{n\ge1}\{x\conn x+\partial\Lambda_n\}.
+\]
+连接到盒边界的路径可以截断在第一次碰到边界之处，因此右侧每个事件只依赖盒内有限条边，属于 $\mathcal F$。$\sigma$ 代数对可数交封闭，所以无限连接事件可测。
+
+为什么事件等式成立？如果簇有限，它被某个有限盒子包含，就不可能到达所有远处边界；如果簇无限，由于每个有限盒子只有有限个顶点，它必然伸出任意给定的盒子，连接路径就必须经过该盒子的边界。
+
+进一步，格点集可数，因此
+\[
+ \{\text{存在无限簇}\}
+ =\bigcup_{x\in\ZZ^d}\{x\conn\infty\}
+\]
+也是可测事件。
+
+\calnote{原文使用“距 $x$ 的距离恰为 $n$ 的顶点”表述。若距离取图距离，这个说法正确；若将它读成欧氏距离，逐个整数距离的表达不宜直接照用。本文用盒边界，或等价地用图距离的球面，明确了这个细节。原文的可测性结论本身正确。}
+
+\subsection{渗流概率、临界参数与亚临界无无限簇}
+\source{第2页定理1.1之前}
+定义渗流概率（percolation probability）和临界参数（critical parameter）：
+\[
+ \theta(p):=\PP_p(0\conn\infty),\qquad
+ p_c:=\inf\{p\in[0,1]:\theta(p)>0\}.
+\]
+$\theta(p)$ 是\textbf{指定的原点}属于无限簇的概率，不是“某处存在无限簇”的概率。这两个事件不能混淆。参数集合非空，因为 $p=1$ 时所有边开放，$\theta(1)=1$。
+
+如果 $p<p_c$，按下确界定义就不可能有 $\theta(p)>0$，所以 $\theta(p)=0$。平移不变性给出对每个 $x\in\ZZ^d$，
+\[
+ \PP_p(x\conn\infty)=\theta(p)=0.
+\]
+再使用可数并集界，得到
+\[
+ \PP_p(\text{存在无限簇})
+ \le\sum_{x\in\ZZ^d}\PP_p(x\conn\infty)=0.
+\]
+这是原文在定理前完成的结论：\textbf{低于临界点时，几乎必然不存在任何无限簇。}
+
+作为概念补充，下一节的单调耦合会证明 $\theta(p)$ 单调不减，因此 $p>p_c$ 时 $\theta(p)>0$。而“整个图几乎必然存在无限簇”还需零一律或遍历性来提升，讲义在后文处理。本节也没有决定 $\theta(p_c)$ 是否为零。
+
+\subsection{定理1.1：临界点严格位于零与一之间}
+\source{第2页定理1.1及第2--3页证明}
+定理断言：对每个 $d\ge2$，
+\[
+ \boxed{0<p_c(d)<1.}
+\]
+其中 $p_c(d)$ 强调临界点依赖于维数。其含义是：开放概率足够小时不渗流，足够接近1时会渗流。证明分成两个独立方向。
+
+\subsubsection{自避路径及原文定义的校读}
+长度为 $n$ 的自避路径（self-avoiding path）可以严格定义为顶点序列
+\[
+ v_0,v_1,\ldots,v_n,
+ \qquad v_i\sim v_{i+1},\quad v_i\ne v_j\ (i\ne j).
+\]
+令 $\Omega_n$ 为从 $v_0=0$ 出发的这种路径的集合。顶点不重复蕴含边不重复，因此固定路径上的 $n$ 条边全部开放的概率就是 $p^n$。
+
+\calnote{原文只要求边 $e_i$ 两两不同、相邻两条边有公共端点。这不是标准的顶点自避路径定义。即使补上沿顶点序列连续行走的条件，“边不重复”也只定义了迹（trail）；仅要求相邻边相交，甚至不能保证它们能按该次序连续行走。例如从同一顶点伸出的三条不同边两两相邻，却不能按给定次序走成三步路径。本文统一使用上面的顶点定义，使路径计数以及习题5的讨论明确。}
+
+\subsubsection{第一部分：用路径计数证明临界点有正下界}
+固定 $n\ge1$。如果原点属于无限簇，那么必然存在一条从原点出发、长度恰为 $n$ 的自避开放路径。具体地，可在该簇内选取距原点图距离至少为 $n$ 的顶点，取到它的最短开放路径，再截取前 $n$ 步；最短路径不会重复顶点。
+
+因此，有事件包含关系
+\[
+ \{0\conn\infty\}
+ \subseteq\bigcup_{\gamma\in\Omega_n}
+ \{\gamma\text{ 的所有边开放}\}.
+\]
+用并集界和边状态的独立性，
+\begin{align*}
+ \theta(p)
+ &\le\sum_{\gamma\in\Omega_n}
+       \PP_p(\gamma\text{ 的所有边开放})\\
+ &=|\Omega_n|p^n
+ \le(2d)^np^n=(2dp)^n.
+\end{align*}
+最后一步中，每次行走至多有 $2d$ 个选择，故自避路径的数量不会超过所有 $n$ 步最近邻行走的数量 $(2d)^n$。不同路径可能共享边，所以路径开放事件一般不独立；此处使用的是\textbf{并集界}，没有把不同路径事件的概率相乘。
+
+若 $p<1/(2d)$，则 $(2dp)^n\to0$。左侧不依赖 $n$，所以 $\theta(p)=0$。这对每个 $p<1/(2d)$ 成立，故
+\[
+ \boxed{p_c(d)\ge\frac1{2d}>0.}
+\]
+这里不需要先证明临界点处没有无限簇；参数 $p=1/(2d)$ 本身也不需要在此判定。
+
+\subsubsection{第二部分的准备：把高维问题归约到二维}
+在 $\ZZ^d$ 中固定坐标平面
+\[
+ \{(x_1,x_2,0,\ldots,0):x_1,x_2\in\ZZ\}.
+\]
+将构型限制在这个平面的最近邻边上，仍然是参数为 $p$ 的二维伯努利键渗流。若原点在平面内连接到无穷，那么它在整个 $d$ 维图内当然也连接到无穷。因此
+\[
+ \theta_d(p)\ge\theta_2(p),\qquad p_c(d)\le p_c(2).
+\]
+所以只需证明二维中存在某个 $p<1$ 使 $\theta_2(p)>0$。此处是对同一构型作限制，不是在比较两份互不相关的随机样本。
+
+\subsubsection{对偶格与对偶构型}
+二维方格的对偶格（dual lattice）是
+\[
+ (\ZZ^2)^*=(\tfrac12,\tfrac12)+\ZZ^2.
+\]
+每个原方格的面中心是一个对偶顶点，相邻面中心之间连接对偶边。每条原边 $e$ 对应唯一一条在中点垂直穿过它的对偶边 $e^*$。定义对偶构型（dual configuration）
+\[
+ \omega^*_{e^*}=1-\omega_e.
+\]
+于是原边关闭当且仅当对偶边开放；对偶边之间仍然独立，其开放概率为 $q:=1-p$。对偶构型的分布就是平移后的 $\PP_q$。但原构型与对偶构型\textbf{不独立}，二者互相决定。
+
+\subsubsection{有限簇为何被对偶开放回路包围}
+若原点簇 $C(0)$ 有限，所有一端在 $C(0)$、另一端不在其中的原格边都关闭，否则外部端点也应属于该簇。这些边的对偶边因此全部开放。
+
+平面的分隔性质保证：在这些对偶开放边中，可以选出包围原点的一条简单闭回路（circuit）。直观上，它沿着有限簇的外部边界行走；存在孔洞时，选取将原点与无穷远隔开的外部回路即可。反过来，包围原点的对偶开放回路会阻断原点的任何原格开放路径向外逃离，因为原格路径若穿过回路，就会要求一对对应边同时开放。
+
+因而
+\[
+ \{0\not\conn\infty\}
+ =\{\text{存在包围原点的对偶开放回路}\}.
+\]
+证明 $p_c<1$ 只需要从左到右的包含关系。其思想是：$p$ 接近1时，原格关闭边稀少，对偶长回路的概率很小；如果能使所有包围回路的总概率小于1，就有正概率让原点连接到无穷。这就是佩尔斯论证（Peierls argument）。
+
+\subsubsection{式(1.1)的校读与一个完整的修正版计数}
+任何包围原点的对偶回路都与正水平射线相交。交点形如 $(j+\tfrac12,0)$，其中 $j\ge0$，对应的对偶边为
+\[
+ e_j^*=
+ \{(j+\tfrac12,-\tfrac12),(j+\tfrac12,\tfrac12)\}.
+\]
+\calnote{原文式(1.1)从 $j\ge1$ 求和，漏掉了 $j=0$。包围单顶点簇 $\{0\}$ 的最小四边回路，只在正射线的 $(\tfrac12,0)$ 处相交，所以不能漏掉这一项。此外，$(j+\tfrac12,0)$ 是对偶边的中点，不是对偶顶点；“经过这个点”应理解为包含对应的对偶边。}
+
+为避免原文“经过某点的路径至多有 $4^m$ 条”中起点、方向以及是否允许闭合的歧义，下面直接按\textbf{包含指定对偶边的简单回路}计数。这保留了原文论证的主线，但不是直接照搬其最后一行。
+
+若长度为 $m$ 的简单回路包围原点并包含 $e_j^*$，则它的水平跨度至少为 $j+1$，竖直跨度至少为1。闭回路的长度至少是两个跨度之和的两倍，所以
+\[
+ m\ge2j+4.
+\]
+固定第一条有向边为 $e_j^*$ 从下端点走向上端点，每条包含它的简单回路都有唯一的相应遍历方向。其余 $m-1$ 步每步至多有4个选择，故这类回路的数目至多为 $4^{m-1}$。一个给定简单回路的 $m$ 条互异边全部对偶开放的概率为 $q^m$。
+
+对所有 $j,m$ 使用并集界。重复计算同一回路只会扩大上界，不影响正确性。若 $4q<1$，则
+\begin{align*}
+ 1-\theta_2(p)
+ &\le\sum_{j\ge0}\sum_{m\ge2j+4}4^{m-1}q^m\\
+ &=\frac14\sum_{j\ge0}\frac{(4q)^{2j+4}}{1-4q}\\
+ &=\frac{(4q)^4}{4(1-4q)(1-(4q)^2)}.
+\end{align*}
+右侧在 $q\downarrow0$ 时趋于0，因此当 $p<1$ 足够接近1时严格小于1，故 $\theta_2(p)>0$。例如 $p=7/8$ 时，$4q=1/2$，上界等于 $1/24$，已足以得到 $\theta_2(7/8)>0$。
+
+结合二维归约与前面的正下界，定理得证：
+\[
+ \boxed{\frac1{2d}\le p_c(d)\le p_c(2)<1,\qquad d\ge2.}
+\]
+\calnote{第3页结尾的 ``When $p$ is closed enough to 1'' 应为 ``When $p$ is close enough to 1''，是明确的英文笔误。原文将 $(\ZZ^2)^*$ 称为对偶图的备注本身没有问题。}
+
+\subsection{习题1--8：按原文顺序解释}
+\source{第4页，第2节开始之前}
+这些题目扩展第1节的工具和模型。以下给出各题应理解的内容，以及必要的计算或证明路线；点渗流比较中的完整耦合另需专门展开。
+
+\subsubsection{习题1：一般可测事件的有限边逼近}
+题目要求：对固定的 $p$ 和任意 $A\in\mathcal F$，找只依赖盒内边的事件 $B_n$，使 $\PP_p(A\triangle B_n)\to0$。这里 $A\triangle B_n$ 是两事件给出不同真假判断的构型集合；逼近是\textbf{概率意义的逼近}，不是说每个可测事件本身只依赖有限条边。
+
+令 $\mathcal F_n$ 为盒内边生成的 $\sigma$ 代数，取
+\[
+ M_n=\EE_p[\mathbf1_A\mid\mathcal F_n],\qquad B_n=\{M_n>1/2\}.
+\]
+由条件期望的收敛定理，$M_n\to\mathbf1_A$ 在 $L^1$ 中成立。若两个指示函数不同，则 $|M_n-\mathbf1_A|\ge1/2$，因而
+\[
+ \PP_p(A\triangle B_n)\le2\EE_p|M_n-\mathbf1_A|\longrightarrow0.
+\]
+若尚未学习鞅，也可以用有限坐标事件生成的代数在概率距离下稠密来证明。本题将用于后面的遍历性及不等式推广。
+
+\subsubsection{习题2：一维与有限宽条带的临界点为1}
+在 $\ZZ$ 上，当 $p<1$ 时，关闭边以正概率出现，且两侧都有任意远的关闭边，切断无限连接。因此 $p_c(\ZZ)=1$。
+
+对条带 $\ZZ\times\{0,\ldots,h\}$，考虑横坐标 $r$ 与 $r+1$ 之间的 $h+1$ 条水平边。它们全部关闭的概率为
+\[
+ (1-p)^{h+1}>0.
+\]
+不同截面的边集不相交，所以这些封闭截面事件独立。由独立事件的伯雷尔--康泰利引理，向左、向右都有无穷多个封闭截面。任一顶点被夹在两个这样的截面之间，且条带宽度有限，因此其簇有限。$p=1$ 时则整个条带连通，故临界点也是1。
+
+本题解释了定理1.1为何要求 $d\ge2$：二维格有真正增长的横向空间，而有限宽条带仍可被一个固定大小的关闭截面阻断。
+
+\subsubsection{习题3：把上界改进为四分之三}
+题目要求 $p_c(d)\le3/4$。沿用前面的回路计数，但稍微改进：固定回路的第一条有向边后，中间 $m-2$ 步不能立即后退，每步至多3个选择；最后一步返回起点，没有额外选择。因此回路数至多为 $3^{m-2}$。
+
+令 $q=1-p$，当 $3q<1$ 时，
+\[
+ 1-\theta_2(p)
+ \le\sum_{j\ge0}\sum_{m\ge2j+4}3^{m-2}q^m
+ =\frac{(3q)^4}{9(1-3q)(1-(3q)^2)}.
+\]
+取 $p=3/4$，右端等于 $9/28<1$，所以 $\theta_2(3/4)>0$。由 $p_c(d)\le p_c(2)$ 得到要求的上界。这只是本节可得的上界，不是方格的精确临界值。
+
+\subsubsection{习题4：正则树与分枝过程}
+考虑每个顶点度数为 $D+1$ 的无限正则树。以一个顶点为根：根有 $D+1$ 个潜在后代；其他顶点除去来路后，各有 $D$ 个潜在后代。
+
+在渗流探索中，非根顶点的开放后代数服从 $\operatorname{Binomial}(D,p)$，后代均值为 $Dp$。这与伽尔顿--沃森分枝过程（Galton--Watson process）对应。对 $D\ge2$，非退化临界分枝过程灭绝，超临界过程以正概率存活，所以
+\[
+ p_c=\frac1D.
+\]
+根的后代分布虽然不同，但只影响最初有限一步，不改变存活阈值。$D=1$ 时树是双向无限链，临界点为1，与上一题一致。这里的 $D$ 是前向分支数，不是格点维数。
+
+\subsubsection{习题5：路径数的次乘性与连通常数}
+记 $c_n=|\Omega_n|$。把一条长度 $n+m$ 的自避路径分成前 $n$ 步和后 $m$ 步，再把后段起点平移到原点，就得到一个属于 $\Omega_n\times\Omega_m$ 的有序对。这个对应是单射，但不是满射，因为任意拼接的两段可能互相碰撞。因此
+\[
+ c_{n+m}\le c_nc_m.
+\]
+对数序列 $\log c_n$ 次可加，由费凯特引理得到
+\[
+ \mu_c:=\lim_{n\to\infty}c_n^{1/n}
+ =\inf_{n\ge1}c_n^{1/n}.
+\]
+这是自避行走的连通常数（connective constant），不是渗流临界概率。对 $d\ge2$，只向正坐标方向走就有 $d^n$ 条自避路径；另一方面，第一步至多 $2d$ 个选择，之后不能立即后退，因此
+\[
+ d^n\le c_n\le2d(2d-1)^{n-1},\qquad
+ d\le\mu_c\le2d-1.
+\]
+这给出基本界，不声称是最佳界。路径计数还可将定理中的下界改为 $p_c\ge1/\mu_c$：当 $p\mu_c<1$ 时，$c_np^n\to0$。
+
+\calnote{原文写 $\mu_c\in(1,\infty)$，需要沿用本节 $d\ge2$ 的背景；在一维，$c_n=2$（$n\ge1$），故 $\mu_c=1$。本题中的路径定义应与前面的自避路径校正保持一致。}
+
+\subsubsection{习题6：点渗流、线图及临界参数比较}
+点渗流（site percolation）把独立的开放状态赋给顶点，连通路径上的顶点都必须开放。方格、六角格和三角格分别给出不同的点渗流模型，不能把其临界参数直接等同于同一图的键渗流参数。
+
+对键渗流构造线图（line graph）：每条原边成为一个新顶点，两条原边共享端点时，就连接对应的新顶点。把原边的开放状态赋给新顶点，就将原图的键渗流表示为线图的点渗流。在本题的有界度格点背景下，无限开放边簇与相应无限开放点簇对应。
+
+原题还要求证明：若图的度数由 $D$ 控制，则相应的比较不等式为
+\[
+ p_c^{\mathrm{bond}}\le p_c^{\mathrm{site}}
+ \le1-(1-p_c^{\mathrm{bond}})^D.
+\]
+左边说明同一图上的点渗流阈值不低于键渗流阈值；右边提供反向的定量控制。证明需要通过探索构造合适的耦合。表达式 $1-(1-r)^D$ 是 $D$ 次独立参数为 $r$ 的尝试至少一次成功的概率，但\textbf{不能}直接把“至少一条邻边开放”当成独立的点渗流状态，因为相邻顶点会共享边。这是本题需要专门耦合论证的地方。
+
+前三种平面格点的 $0<p_c<1$，可以分别通过有界度路径计数给出正下界，再通过关闭顶点形成的分隔轮廓计数给出严格小于1的上界；轮廓的具体表示随格点而异。这里主要说明习题的任务与模型转换，不展开这套独立的耦合证明。
+
+\subsubsection{习题7：用渗流控制格动物的数量}
+格动物（lattice animal）是有限连通顶点集。为避免与维数混淆，将最大度记为 $D$，并严格定义
+\[
+ a(n,x):=\#\{S\subset V:x\in S,\ |S|=n,\ S\text{ 连通}\}.
+\]
+\calnote{原文漏写“包含 $x$”这一条件，否则在无限平移不变图上，同样大小的格动物有无穷多个，后面的有限计数不等式就不成立。原文同时出现的整数 $k$ 没有参与后续表达，可以删去。求和自然应从 $n=1$ 开始；若从0开始，需约定 $a(0,x)=0$。原文此题中的 $d$ 表示度数上界，不是前文的格点维数。}
+
+对一个含 $x$、有 $n$ 个顶点的连通集 $S$，选一棵生成树。若其 $n-1$ 条边都开放，而所有从 $S$ 通向外部的边都关闭，则 $C(x)=S$。外部边数至多 $Dn$，所以对 $0<p<1$，
+\[
+ \PP_p(C(x)=S)\ge p^{n-1}(1-p)^{Dn}
+ \ge[p(1-p)^D]^n.
+\]
+不同 $S$ 对应的事件互斥。因此直接得到题目最后要求的改进版：
+\[
+ \sum_{n\ge1}[p(1-p)^D]^n a(n,x)\le1.
+\]
+因为 $p^D\le p$（$D\ge1$），它也蕴含原题的较弱版本
+\[
+ \sum_{n\ge1}[p(1-p)]^{Dn}a(n,x)\le1.
+\]
+在较弱版本中取 $p=1/2$，每一项都至多为1，所以
+\[
+ \boxed{a(n,x)\le4^{Dn}.}
+\]
+这给出了连通集合数量的指数上界：虽然形状很多，但不会超指数增长。它会在后续粗粒化和轮廓计数中发挥作用。
+
+\subsubsection{习题8：直接在高维实施佩尔斯论证}
+本题不再把问题归约到二维，而直接研究阻挡原点通向无穷的边集。为避免与整个边集 $E$ 混淆，将阻挡集记为 $\mathcal B$。
+
+\textbf{定义。}若每条从原点走向无穷的路径都与 $\mathcal B$ 相交，并且任何真子集都没有这一性质，就称 $\mathcal B$ 为极小阻挡面（minimal blocking surface）。这里“极小”指按包含关系不能再删除边，不是指边数在所有阻挡集中最少。
+
+\textbf{第1步：极小阻挡集有限。}在图中删除 $\mathcal B$，记原点所在的连通分支为 $S$。如果 $S$ 无限，由格点图的局部有限性和柯尼希无穷引理，其中就存在从原点出发的无限自避路径，与阻挡性质矛盾。因此 $S$ 有限，其边界边集 $\Delta S$ 也有限。又有 $\Delta S\subseteq\mathcal B$，且 $\Delta S$ 本身已经阻挡所有向外路径；由极小性，$\mathcal B=\Delta S$，故 $\mathcal B$ 有限。
+
+\textbf{第2步：把阻挡面分成两部分。}设 $\mathcal B=\mathcal B_1\sqcup\mathcal B_2$，两部分非空。由极小性，单独的 $\mathcal B_i$ 不能阻挡所有无限路径。因此能分别找到避开 $\mathcal B_1$、避开 $\mathcal B_2$ 的路径通向外部；由于 $d\ge2$ 时大盒子的外部连通，可以把它们接到同一个盒外顶点 $x$，得到 $\gamma_1,\gamma_2$。将 $\gamma_1$ 与反向的 $\gamma_2$ 拼接，形成闭行走。
+
+\textbf{第3步：按模2表示闭行走。}把每条边被走过的次数按模2记录。偶数次的边消去，得到有限偶度子图，即循环空间中的元素。边集相加指对称差，而不是普通集合并。这一空间以 $\mathbb F_2$ 为标量域，并由方格的基本四边形生成，因此可以写成
+\[
+ \gamma=\sum_{\ell\in\mathcal L}\ell\quad\text{（模2意义）}.
+\]
+\calnote{原文说“loops 的空间是 $\ZZ_2$ 向量空间”，应理解为有限循环空间或闭行走的模2边计数；单个简单回路的集合本身并不对对称差封闭。这是需要补充的定义，不是数值公式的笔误。}
+
+\textbf{第4步：奇偶性迫使两部分局部相邻。}因为 $\mathcal B=\Delta S$，任何从 $0\in S$ 到 $x\notin S$ 的路径，与 $\mathcal B$ 的交叉次数都是奇数。$\gamma_1$ 避开 $\mathcal B_1$，$\gamma_2$ 避开 $\mathcal B_2$，所以闭行走 $\gamma$ 与 $\mathcal B_1$ 的交叉次数为奇数。另一方面，每个基本四边形与总边界 $\mathcal B$ 的交叉次数为偶数。若没有基本四边形同时接触 $\mathcal B_1$ 和 $\mathcal B_2$，则每个四边形与 $\mathcal B_1$ 的交叉次数都为偶数；将它们模2相加就与前述奇数矛盾。因此至少有一个基本四边形同时接触两部分。
+
+\textbf{第5步：转化为有界度图上的连通集合。}构造辅助图，其顶点是原格的边；若两条原边属于同一个基本四边形，就在辅助图中相邻。上一步说明任意非平凡划分之间都有辅助边，因而极小阻挡面在辅助图中连通。每条原边属于 $2(d-1)$ 个基本四边形，每个四边形至多带来3个邻居，因此辅助图最大度至多为 $6(d-1)$。
+
+\textbf{第6步：计数与概率竞争。}用习题7控制含一个指定边的、大小为 $m$ 的连通阻挡面的数量，得到至多指数级的计数。为控制位置，可利用阻挡面必须截断从原点沿正、负坐标方向的射线，以及其在辅助图中的连通性：大小为 $m$ 的面，其辅助图直径至多 $m-1$，故可把正射线上的锚点限制在 $O_d(m)$ 个位置。于是总数有形如 $C_dmA_d^m$ 的上界。固定的 $m$ 条边全关闭的概率为 $(1-p)^m$，所以
+\[
+ \PP_p(0\not\conn\infty)
+ \le\sum_{m\ge1}C_dm[A_d(1-p)]^m.
+\]
+当 $p$ 足够接近1时，右端趋于0并严格小于1，得到 $\theta(p)>0$。这与二维对偶回路证明采用同一种机制，只是用“连通阻挡面”代替平面回路。
+
+\subsection{第1节应掌握的结论与校读索引}
+本节建立了模型的基本语言，证明了无限簇事件的可测性、亚临界无无限簇，以及 $d\ge2$ 时临界点的非平凡性。其两种计数机制分别是：开放长路径在小 $p$ 时稀少，关闭阻挡轮廓在大 $p$ 时稀少。两者共同显示存在一个真正的相变阈值，但本节并未求出方格的精确临界点，也没有证明一般维数的临界无无限簇或无限簇唯一性。
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}@{}}
+\toprule
+原文位置 & 原文问题 & 本文处理\\
+\midrule
+\endhead
+第2页 & 将构型集合称为概率空间 & 区分样本空间与概率空间三元组。\\
+第2页 & 距离恰为 $n$ 的表述未指定度量 & 用图距离或盒边界明确可测事件。\\
+第2页 & 自避路径只写边不同且相邻边相交 & 改为最近邻顶点序列且顶点不重复。\\
+第3页式(1.1) & 正射线交点求和从1开始 & 补上0；最小四边回路说明该项不可省。\\
+第3页式(1.1) & 交点为边中点，路径计数的锚定不明确 & 固定对应有向对偶边，按完整简单回路长度计数。\\
+第3页 & ``closed enough'' & 改为 ``close enough''。\\
+第4页习题5 & $\mu_c>1$ 的维数背景 & 明确使用 $d\ge2$；一维为1。\\
+第4页习题7 & 动物计数漏掉包含 $x$，有未使用的 $k$ & 补上包含 $x$；删去无关参数；澄清从1求和。\\
+第4页习题8 & “回路构成向量空间”较简略 & 明确为有限循环空间中的模2边计数。\\
+\bottomrule
+\end{longtable}
+\clearpage
+\fancyhead[R]{\small 第2.1节：单调耦合}
+\section{第2.1节：单调耦合}
+\source{第4页第2节及第2.1节开头，至第5页末尾}
+第2节开始建立后续证明需要的概率工具。第2.1节的主题是单调耦合（increasing coupling，也称 monotone coupling）：把不同参数的伯努利渗流放在同一个概率空间上，使参数越大，构型中的开放边只增加、不减少。
+
+本节按原文顺序展开：先解释为什么要构造耦合，再定义构型偏序、递增函数和递增事件，随后证明命题2.1，最后证明推论2.2及临界参数的另一种表达。以下内容为追加讲解，前面第1节的正文保持不变。
+
+\subsection{原文开头：为什么不能直接独立抽取两份构型}
+固定两个参数 $0\le p<p'\le1$。直觉上，参数 $p'$ 的模型比参数 $p$ 的模型“更容易出现开放连接”。但这不意味着\textbf{独立抽取}两份构型后，第一份中的所有开放边都会在第二份中开放。
+
+例如，独立取 $\omega\sim\PP_p$ 和 $\omega'\sim\PP_{p'}$。对任何固定边 $e$，都有
+\[
+ (\PP_p\otimes\PP_{p'})(\omega_e=1,\ \omega'_e=0)=p(1-p').
+\]
+当 $0<p<p'<1$ 时，这个概率严格为正。因此可能出现：较小参数的构型把某条边打开了，较大参数的构型却把同一条边关闭。仅仅知道两份构型各自的分布，并不能保证它们逐边有序。
+
+\calnote{第4页末尾原文说，每条边以概率 $p(1-p')$ “在 $\omega$ 中开放”，这里漏写了“并且在 $\omega'$ 中关闭”。只要求在 $\omega$ 中开放时，概率应为 $p$。$p(1-p')$ 是上述两个条件同时发生的概率。}
+
+\textbf{耦合的含义。}保持 $\omega$ 的分布为 $\PP_p$、$\omega'$ 的分布为 $\PP_{p'}$，但重新安排二者的联合分布。它们不必相互独立；我们希望通过合适的相关性，使 $\omega\le\omega'$ 几乎必然成立。耦合改变的是两个随机对象\textbf{如何一起出现}，不是每个对象单独具有的分布。
+
+\subsection{构型上的逐边偏序}
+\source{第5页开头关于构型大小的定义}
+对两个构型 $\omega,\omega'\in\Omega=\{0,1\}^{E}$，定义
+\[
+ \boxed{\omega\le\omega'\iff\omega_e\le\omega'_e\quad\text{对每条 }e\in E.}
+\]
+等价地，$\omega$ 的开放边集包含于 $\omega'$ 的开放边集。也就是可以通过把某些关闭边打开，将 $\omega$ 变成 $\omega'$，而不需要关闭任何已开放的边。
+
+这是偏序而不是全序：未必任意两份构型都能比较大小。例如在两条边上，$(1,0)$ 与 $(0,1)$ 互不支配。即使在有限图上，一份构型的开放边\textbf{总数}更大，也不意味着它逐边大于另一份构型；必须比较每条对应边。
+
+\calnote{原文在此写“对每个 $e\in\ZZ^d$”。本模型是键渗流，$e$ 是边，正确索引为 $e\in E$；$\ZZ^d$ 是顶点集。下文命题及证明中的同类写法一并按边集修正。}
+
+\Needspace{8\baselineskip}
+\subsection{递增函数、递增事件与递减事件}
+\source{第5页偏序定义之后}
+一个可测函数 $f:\Omega\to\mathbb R$ 称为递增函数（increasing function），如果
+\[
+ \omega\le\omega'\quad\Longrightarrow\quad f(\omega)\le f(\omega').
+\]
+这里的“递增”指\textbf{单调不减}，不要求严格增大。打开更多边时，函数值可以不变。
+
+一个可测事件 $A\in\mathcal F$ 称为递增事件（increasing event），如果其指示函数 $\mathbf1_A$ 递增。等价地，
+\[
+ \boxed{\omega\in A,\ \omega\le\omega'\quad\Longrightarrow\quad\omega'\in A.}
+\]
+直观上，事件一旦成立，就不会因为额外打开一些边而被破坏。注意，这首先是\textbf{事件作为构型集合的性质}，并不是直接把“$p\mapsto\PP_p(A)$ 单调”当成定义；后者需要在推论2.2中证明。
+
+递减事件（decreasing event）则满足：$\omega\le\omega'$ 且 $\omega'\in A$ 时，$\omega\in A$。也就是说，额外关闭一些边不会破坏它。原文给出的等价表述是
+\[
+ A\text{ 递减}\iff A^c\text{ 递增}.
+\]
+例如，若 $A$ 递减，$\omega\notin A$ 且 $\omega\le\omega'$，则不可能有 $\omega'\in A$，否则由递减性会推出 $\omega\in A$；因此 $\omega'\notin A$，即 $A^c$ 递增。反方向同理。
+
+\subsection{按原文顺序解释五个递增事件的例子}
+\source{第5页命题2.1之前的项目列表}
+\begin{enumerate}
+ \item \textbf{边 $e$ 开放。}事件为 $\{\omega_e=1\}$。若 $\omega\le\omega'$ 且 $\omega_e=1$，则必有 $\omega'_e=1$。
+ \item \textbf{两个顶点 $x,y$ 开放连通。}记为 $\{x\conn y\}$。原来实现连接的开放路径，在增加开放边后仍然存在。
+ \item \textbf{两组顶点之间存在开放连接。}原文将顶点集也记作 $A,B$，容易与事件名称混淆。这里改记为确定的顶点集 $S,T$：$\{S\conn T\}$ 表示存在 $s\in S,t\in T$，使 $s\conn t$。一旦有一条这样的路径，多开边不会破坏它。
+ \item \textbf{顶点 $x$ 属于无限簇。}记为 $\{x\conn\infty\}$。增加开放边只可能扩大或合并簇，不能使原来的无限簇变有限。这也是一个递增事件，尽管它不只依赖有限条边。
+ \item \textbf{边集 $F$ 中的开放边数超过 $k$。}例如对确定的有限边集 $F\subset E$，事件可写为 $\{\sum_{e\in F}\omega_e>k\}$。逐边增大时，这个和不减。
+\end{enumerate}
+作为对照，“$F$ 中\textbf{恰好}有 $k$ 条开放边”通常既不递增也不递减：增加或减少开放边，都可能破坏“恰好”的要求。原文的 ``exceeds $k$'' 对应严格大于 $k$；把条件改成至少 $k$ 条也仍是递增事件。
+
+\subsection{命题2.1：应怎样准确表述单调耦合}
+\source{第5页命题2.1}
+对固定的 $p<p'$，一个严格且足够使用的表述是：存在定义在 $\Omega\times\Omega$ 上的联合概率测度 $\mathbf P_{p,p'}$，使得
+\[
+ \begin{aligned}
+ \mathbf P_{p,p'}(\omega\in A)&=\PP_p(A),\\
+ \mathbf P_{p,p'}(\omega'\in A)&=\PP_{p'}(A)
+ \end{aligned}
+ \qquad(A\in\mathcal F),
+ \qquad
+ \mathbf P_{p,p'}(\omega\le\omega')=1.
+\]
+前两个等式说联合分布的\textbf{边缘分布}（marginal distributions）分别正确；最后一个等式说两份构型在这个联合分布下具有单调关系。
+
+原文的证明还同时覆盖所有参数。它在同一个概率空间上定义随机族 $(\omega^p)_{p\in[0,1]}$，使每个 $\omega^p$ 都服从 $\PP_p$，并且参数越大构型越大。固定两个参数只是从这个随机族中抽取两个坐标。
+
+\calnote{命题2.1原文将测度所在空间写成 $[0,1]\conn\{0,1\}^{\ZZ^d}$，这不是清楚的概率空间记法。结合证明末尾“取 $p\mapsto\omega^p$ 的分布”，应理解为参数化构型族的分布。若写路径空间，可以使用 $\Omega^{[0,1]}$ 并配上坐标生成的 $\sigma$ 代数；本节直接在下一段的均匀变量乘积空间上构造即可，避免路径空间的额外细节。构型空间的指数应是边集 $E$，不是顶点集 $\ZZ^d$；``marginales'' 是拼写错误，标准英文为 ``marginals''。}
+
+\subsection{命题2.1的证明：给每条边一个共同的开放阈值}
+\textbf{第一步：建立共同概率空间。}取
+\[
+ \widehat\Omega=[0,1]^E,\qquad
+ \widehat{\PP}=\bigotimes_{e\in E}\operatorname{Unif}[0,1],
+\]
+并记 $U_e$ 为第 $e$ 个坐标。这表示各条边拥有独立同分布的均匀随机变量。把 $U_e$ 想成边 $e$ 的“开放阈值”：参数达到该阈值时，边就打开。
+
+\textbf{第二步：用同一族阈值定义所有参数。}对每个 $p\in[0,1]$ 和每条 $e\in E$，令
+\[
+ \boxed{\omega_e^p=\mathbf1_{\{U_e\le p\}}.}
+\]
+例如某条边的阈值为 $U_e=0.4$，则参数为 $0.2$ 时它关闭，参数为 $0.6$ 时它开放。增大参数以后不会再关闭。不同参数\textbf{共享同一个} $U_e$，这正是单调性产生的原因。
+
+\textbf{第三步：核对每个参数下的分布。}固定 $p$。均匀分布给出
+\[
+ \widehat{\PP}(\omega_e^p=1)=\widehat{\PP}(U_e\le p)=p.
+\]
+又因为不同边的 $\omega_e^p$ 分别只由各自独立的 $U_e$ 决定，这些边状态仍然独立。更明确地，对于有限边集 $F$ 及状态指定 $(a_e)_{e\in F}\in\{0,1\}^{F}$，
+\[
+ \widehat{\PP}(\omega_e^p=a_e,\ e\in F)
+ =\prod_{e\in F}p^{a_e}(1-p)^{1-a_e}.
+\]
+端点参数处按伯努利概率本身解释上式。所有有限坐标分布都与伯努利渗流一致，因此
+\[
+ \mathcal L_{\widehat{\PP}}(\omega^p)=\PP_p.
+\]
+特别地，当 $p=0$ 时，每条边开放的概率为零；边集可数，所以几乎必然所有边关闭。当 $p=1$ 时所有边开放。
+
+\textbf{第四步：核对逐边单调性。}若 $p\le p'$，则对每一个确定的阈值实现都有
+\[
+ \mathbf1_{\{U_e\le p\}}\le\mathbf1_{\{U_e\le p'\}}
+ \quad\text{对所有 }e\in E,
+\]
+所以 $\omega^p\le\omega^{p'}$。这不是只比较期望，而是\textbf{逐构型、逐边成立}。尤其是，这个显式构造一次性保证所有参数对的单调性，并没有对不可数多个“概率为1的事件”作未经论证的交集。
+
+最后，将映射 $U\mapsto(\omega^p,\omega^{p'})$ 的分布取作 $\mathbf P_{p,p'}$，便得到命题所需的联合测度。原文记作 $\mathbf P$ 的随机族分布也由同一构造得到。命题得证。
+
+\subsection{独立的是不同边，不是不同参数}
+这是对上述证明的补充解释。对于固定边 $e$ 和 $p<p'$，同一阈值产生如下联合分布：
+\[
+\begin{array}{c|c|c}
+ \omega_e^p&\omega_e^{p'}&\text{概率}\\ \hline
+ 0&0&1-p'\\
+ 0&1&p'-p\\
+ 1&1&p\\
+ 1&0&0
+\end{array}
+\]
+分别对另一坐标求和，低参数构型的开放概率为 $p$，高参数构型的开放概率为 $p'$，边缘分布完全正确；但违背单调性的 $(1,0)$ 被排除。
+
+这与开头的独立耦合形成对照：独立耦合中 $(1,0)$ 的概率为 $p(1-p')$，单调耦合中为0。对同一条边，不同参数下的状态一般不独立；对不同边，整个阈值变量彼此独立，因而固定参数下仍是原来的伯努利渗流模型。
+
+\calnote{原文证明中 $(U_e)_{e\in\ZZ^d}$、$\omega,\omega'\in\{0,1\}^{\ZZ^d}$ 和“对每个 $e\in\ZZ^d$”都应分别改为边索引版本 $(U_e)_{e\in E}$、$\omega^p,\omega^{p'}\in\{0,1\}^E$ 和 $e\in E$。这些记号问题不影响均匀阈值构造本身的正确性。}
+
+\subsection{推论2.2：递增事件的概率随参数单调不减}
+\source{第5页推论2.2及其证明}
+推论断言：若 $A$ 是递增事件，则
+\[
+ \boxed{p\le p'\quad\Longrightarrow\quad\PP_p(A)\le\PP_{p'}(A).}
+\]
+其证明现在可以分成清楚的三步。第一，在共同概率空间上，$\omega^p\le\omega^{p'}$；第二，按递增事件的定义，若 $\omega^p\in A$ 则 $\omega^{p'}\in A$，因此
+\[
+ \{U:\omega^p(U)\in A\}\subseteq
+ \{U:\omega^{p'}(U)\in A\};
+\]
+第三，对这个事件包含关系取\textbf{同一个测度} $\widehat{\PP}$ 下的概率，再使用正确的边缘分布：
+\[
+ \PP_p(A)
+ =\widehat{\PP}(\omega^p\in A)
+ \le\widehat{\PP}(\omega^{p'}\in A)
+ =\PP_{p'}(A).
+\]
+这里耦合的作用，就是把两个不同概率测度下的比较转化成同一概率空间中的事件包含。这个证明不要求 $A$ 只依赖有限条边，对无限连接事件也直接适用。
+
+\calnote{原文这一行最后写成 $\PP_p[A]$，应为 $\PP_{p'}[A]$。这是明确的参数笔误；若不改正，等式两端会错误地都写成低参数的概率。}
+
+作为直接补充，若 $A$ 递减，则 $A^c$ 递增，故 $\PP_p(A)\ge\PP_{p'}(A)$。若 $f$ 是有界可测递增函数，则逐构型有 $f(\omega^p)\le f(\omega^{p'})$，从而 $\EE_p[f]\le\EE_{p'}[f]$。这些结论都是同一个耦合思想的应用。
+
+\subsection{本节最后：渗流概率的单调性与临界参数的上确界表达}
+\source{第5页最后两行}
+事件 $\{0\conn\infty\}$ 递增，所以推论2.2立即给出
+\[
+ p\le p'\quad\Longrightarrow\quad\theta(p)\le\theta(p').
+\]
+因此，随参数增加，原点具有正概率属于无限簇以后，不会在更大的参数下重新失去这种正概率。
+
+原文进一步写出
+\[
+ \boxed{p_c=\sup\{p\in[0,1]:\theta(p)=0\}.}
+\]
+下面解释它为什么等价于第1节的下确界定义。令
+\[
+ P_+=\{p:\theta(p)>0\},\qquad Z_0=\{p:\theta(p)=0\}.
+\]
+按原定义 $p_c=\inf P_+$。如果 $p<p_c$，当然有 $p\in Z_0$。如果 $p>p_c$，下确界的性质保证存在 $q\in P_+$ 满足 $q<p$；否则 $p$ 就会成为 $P_+$ 的一个比 $p_c$ 更大的下界。由单调性，
+\[
+ \theta(p)\ge\theta(q)>0.
+\]
+所以 $p<p_c$ 的参数都在零值集合中，$p>p_c$ 的参数都不在其中。结合本模型已知的 $0<p_c<1$，零值集合只能是 $[0,p_c)$ 或 $[0,p_c]$，二者的上确界都等于 $p_c$。
+
+\textbf{不要多推一步。}上确界表达并没有告诉我们 $\theta(p_c)$ 是零还是正，也没有证明 $\theta$ 连续。单调函数可以有跳跃；临界点的行为需要后面的理论。此外，$\theta(p)>0$ 是原点属于无限簇的正概率，不等于原点几乎必然属于无限簇。全图某处存在无限簇的零一结论将在遍历性部分另行处理。
+
+\subsection{第2.1节的校读索引与逻辑归纳}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}@{}}
+\toprule
+原文位置 & 原文问题 & 修正或准确解释\\
+\midrule
+\endhead
+第4页末 & $p(1-p')$ 被说成仅在 $\omega$ 中开放的概率 & 补上“且在 $\omega'$ 中关闭”；仅前者的概率为 $p$。\\
+第5页定义及证明 & 边的索引写成 $e\in\ZZ^d$ & 改为 $e\in E$；均匀变量也按边索引。\\
+命题2.1 & 构型空间写成 $\{0,1\}^{\ZZ^d}$ & 改为 $\Omega=\{0,1\}^E$。\\
+命题2.1 & $[0,1]\conn\{0,1\}^{\ZZ^d}$ 的测度空间写法不清楚 & 用 $\Omega\times\Omega$ 上的两参数联合分布，或明确说明参数化随机族的分布。\\
+命题2.1 & ``marginales'' & 标准英文拼写为 ``marginals''，即边缘分布。\\
+推论2.2证明 & 最后一个概率仍写成 $\PP_p(A)$ & 应为 $\PP_{p'}(A)$。\\
+\bottomrule
+\end{longtable}
+本节的推理链是：先给构型定义逐边偏序，再用共同均匀阈值构造有序的不同参数构型，最后借递增事件的向上封闭性质，推出概率随参数单调不减。需要同时核对的两项性质是\textbf{每个参数下的边缘分布正确}和\textbf{不同参数的构型逐边有序}；只满足其中一项，都还不是命题2.1所需的耦合。
+\clearpage
+\fancyhead[R]{\small 第2.2节：哈里斯不等式}
+\section{第2.2节：哈里斯--FKG不等式}
+\source{第6页第2.2节开头，至第7页习题11及其后说明}
+第2.1节比较的是同一事件在\textbf{不同参数}下的概率；第2.2节固定参数 $p$，比较\textbf{不同事件同时发生}的概率。下面按原文顺序解释命题2.3、其函数版本的证明，以及习题9--11。所有概率与期望均在独立伯努利边测度 $\PP_p$ 下计算。
+
+\subsection{为什么要估计交集的概率}
+原文首先指出：在渗流证明中，经常需要多个连接或穿越事件同时发生。如果两个事件依赖相交的边集，它们一般不独立，不能直接写成 $\PP_p(A\cap B)=\PP_p(A)\PP_p(B)$。
+
+例如，两个不同方向的连接事件可能共用某些边。精确计算它们的联合概率往往很困难，但如果两个事件都是递增事件，就能统一给出下界。这里所说的递增，沿用上一节的逐边偏序：事件一旦成立，额外打开一些边不会使它失效。
+
+\subsection{命题2.3的两个版本：事件与函数}
+\source{第6页命题2.3}
+\textbf{事件版本。}若 $A,B\in\mathcal F$ 都是递增事件，则
+\[
+ \boxed{\PP_p(A\cap B)\ge\PP_p(A)\PP_p(B).}
+\]
+事件可以依赖无限多条边，例如原点属于无限簇的事件；命题并未要求它们是有限边事件。证明将先归约到有限边情形，再用极限推广。
+
+\textbf{函数版本。}若 $f,g:\Omega\to\mathbb R$ 是有界可测递增函数，则
+\[
+ \boxed{\EE_p[fg]\ge\EE_p[f]\,\EE_p[g].}
+\]
+“有界”保证这些期望存在，并方便之后使用控制收敛定理；函数不必非负，也不必严格递增。取 $f=\mathbf1_A$、$g=\mathbf1_B$，由于 $\mathbf1_A\mathbf1_B=\mathbf1_{A\cap B}$，就得到事件版本。所以原文选择直接证明更一般的函数版本。
+
+\subsection{正关联的含义及条件概率解释}
+\source{第6页命题之后、证明之前}
+协方差定义为
+\[
+ \operatorname{Cov}_p(f,g):=\EE_p[fg]-\EE_p[f]\EE_p[g].
+\]
+因此函数版本断言：两个有界递增函数的协方差非负。这种性质称为\textbf{正关联}（positive association）；原文用 positively correlated 描述两个递增事件的关系。
+
+当 $\PP_p(B)>0$ 时，将事件版本除以 $\PP_p(B)$，得到
+\[
+ \PP_p(A\mid B)=\frac{\PP_p(A\cap B)}{\PP_p(B)}\ge\PP_p(A).
+\]
+即在知道另一个递增事件发生之后，$A$ 的发生概率不会降低。直觉上，两事件都因开放边增多而受益，但这句话只提供动机；严格保证来自独立乘积测度与递增性，不能只凭直觉代替证明。
+
+\calnote{原文写条件概率不等式时没有注明 $\PP_p(B)>0$，应补上这一条件。若 $\PP_p(B)=0$，原来的乘积形式仍然有意义且自动成立，但通常的条件概率商式未定义。}
+
+例如，取 $A=B=\{\omega_e=1\}$，则 $\PP_p(A\cap B)=p\ge p^2$；当 $0<p<1$ 时严格大于。若两个事件依赖确定的互不相交边集，则由独立性取等号。\textbf{正关联不等于独立，也不表示每个事件发生后，另一事件必然发生。}
+
+讲义将这个不等式也称为 FKG 不等式，其中 FKG 是 Fortuin、Kasteleyn、Ginibre 三位作者姓名的首字母。他们在更一般的背景下证明了相关不等式；此处证明的是伯努利乘积测度下的哈里斯不等式（Harris inequality），不需要引入一般 FKG 理论的额外假设。
+
+\calnote{原文 ``There three authors'' 应为 ``These three authors''；``the fact that $B$ occurs suggest'' 应为 ``the fact that $B$ occurs suggests''。这些是英文笔误，不影响数学陈述。}
+
+\subsection{证明第一步：把无限多条边归约到有限多条边}
+\source{第6页证明的第一段}
+枚举格点图的可数边集 $E=\{e_1,e_2,\ldots\}$，简记 $\omega_i=\omega_{e_i}$，并定义
+\[
+ \mathcal F_n=\sigma(\omega_1,\ldots,\omega_n),\qquad
+ f_n=\EE_p[f\mid\mathcal F_n],\quad
+ g_n=\EE_p[g\mid\mathcal F_n].
+\]
+$f_n$ 的意思是：前 $n$ 条边的状态已经给定，将剩余所有边的随机性平均掉；所以它只依赖前 $n$ 个坐标。$g_n$ 同理。这里的 $f_n$ 是条件期望，不是简单地把其余边全部设为关闭。
+
+\textbf{为什么 $f_n$ 仍递增？}利用乘积测度的独立性，可以选取如下版本。对 $a=(a_1,\ldots,a_n)$，
+\[
+ f_n(a)=\int f(a,\eta)\,\mathrm d\PP_p^{\mathrm{tail}}(\eta),
+\]
+其中 $\eta$ 表示其余边的构型，$\PP_p^{\mathrm{tail}}$ 是这些边的伯努利乘积测度。如果 $a\le b$，对每个相同的 $\eta$ 都有 $f(a,\eta)\le f(b,\eta)$，所以积分后仍有 $f_n(a)\le f_n(b)$。这一步依赖于剩余边的分布不随已知坐标的取值改变。对 $g_n$ 完全相同。
+
+\textbf{为什么条件期望回到原函数？}前 $n$ 条边生成的 $\sigma$ 代数逐渐增加，而且
+\[
+ \sigma\left(\bigcup_n\mathcal F_n\right)=\mathcal F.
+\]
+由向上条件期望收敛定理（也可由鞅收敛定理得到），
+\[
+ f_n\to f,\qquad g_n\to g
+ \quad\text{几乎处处且在 }L^1\text{ 中成立}.
+\]
+又有 $|f_n|\le\|f\|_\infty$、$|g_n|\le\|g\|_\infty$，故乘积 $f_ng_n$ 有统一的常数上界。由控制收敛定理，
+\[
+ \EE_p[f_ng_n]\longrightarrow\EE_p[fg].
+\]
+同时，条件期望的塔式性质给出 $\EE_p[f_n]=\EE_p[f]$、$\EE_p[g_n]=\EE_p[g]$。因此，如果有限边版本给出
+\[
+ \EE_p[f_ng_n]\ge\EE_p[f_n]\EE_p[g_n],
+\]
+对 $n$ 取极限便得到所需的无限边版本。
+
+\calnote{原文从 $f_ng_n\to fg$ 直接转到期望不等式，省略了控制收敛这一步；“有界递增函数”的有界性正好保证它合法。原文 ``We prove the later'' 应为 ``We prove the latter''，意思是接下来证明后者，即有限边版本。}
+
+\subsection{证明第二步：只依赖一条边时的计算}
+\source{第6页证明中 $n=1$ 的情形}
+设 $X=\omega_1\sim\operatorname{Bernoulli}(p)$，而 $f,g$ 都只依赖 $X$。递增性就是
+\[
+ f(1)-f(0)\ge0,\qquad g(1)-g(0)\ge0.
+\]
+原文先把两个函数分别减去常数 $f(0),g(0)$。这是合法的，因为对任意常数 $a,b$，
+\[
+ \operatorname{Cov}_p(f+a,g+b)=\operatorname{Cov}_p(f,g).
+\]
+因此，不等式两侧虽然分别改变，但它们的差不变。令 $\widetilde f=f-f(0)$、$\widetilde g=g-g(0)$，就有 $\widetilde f(0)=\widetilde g(0)=0$，且 $\widetilde f(1),\widetilde g(1)\ge0$。直接计算：
+\begin{align*}
+ \EE_p[\widetilde f\widetilde g]
+     -\EE_p[\widetilde f]\EE_p[\widetilde g]
+ &=p\widetilde f(1)\widetilde g(1)
+     -p^2\widetilde f(1)\widetilde g(1)\\
+ &=p(1-p)\widetilde f(1)\widetilde g(1)\ge0.
+\end{align*}
+不作平移时，同一计算可写为特别实用的恒等式
+\[
+ \boxed{\operatorname{Cov}_p(f(X),g(X))
+ =p(1-p)[f(1)-f(0)][g(1)-g(0)]\ge0.}
+\]
+这就是归纳的基础情形。$p=0$ 或 $p=1$ 时构型退化为确定状态，协方差为0，因此端点参数也包含在结论中。
+
+\Needspace{8\baselineskip}
+\subsection{证明第三步：从 \texorpdfstring{$n-1$}{n-1} 条边推广到 \texorpdfstring{$n$}{n} 条边}
+\source{第6页末至第7页证明结束}
+现在设 $f,g$ 只依赖 $\omega_1,\ldots,\omega_n$，并假设不等式对 $n-1$ 个坐标已经成立。证明需要两次使用低维结论：先在最后一个坐标上用\textbf{一维情形}，再在前 $n-1$ 个坐标上用\textbf{归纳假设}。
+
+\textbf{第一层：固定前 $n-1$ 条边，只平均最后一条边。}记
+\[
+ a=(\omega_1,\ldots,\omega_{n-1}),\qquad
+ \bar f(a):=pf(a,1)+(1-p)f(a,0),
+\]
+并同样定义 $\bar g(a)$。由独立性，在给定 $a$ 后，$\omega_n$ 仍然以概率 $p$ 为1。因此
+\[
+ \bar f=\EE_p[f\mid\mathcal F_{n-1}],\qquad
+ \bar g=\EE_p[g\mid\mathcal F_{n-1}].
+\]
+对每个固定的 $a$，函数 $t\mapsto f(a,t)$ 和 $t\mapsto g(a,t)$ 都是定义在 $\{0,1\}$ 上的递增函数。应用刚才的一维结论：
+\begin{align*}
+ &pf(a,1)g(a,1)+(1-p)f(a,0)g(a,0)\\
+ &\hspace{2em}\ge
+ [pf(a,1)+(1-p)f(a,0)]
+ [pg(a,1)+(1-p)g(a,0)].
+\end{align*}
+左边正是 $\EE_p[fg\mid\mathcal F_{n-1}]$，右边是 $\bar f\bar g$，故
+\[
+ \boxed{\EE_p[fg\mid\mathcal F_{n-1}]\ge\bar f\bar g.}
+\]
+这不是把两个随机函数当作条件独立；它们仍共用最后一条随机边。这里依赖的是一维哈里斯不等式。
+
+\textbf{第二层：证明平均后的函数对前 $n-1$ 条边仍递增。}若 $a\le b$，则 $f(a,0)\le f(b,0)$、$f(a,1)\le f(b,1)$。用非负权重 $1-p,p$ 相加，得到 $\bar f(a)\le\bar f(b)$。$\bar g$ 同理。因此二者是只依赖前 $n-1$ 条边的有界递增函数，满足归纳假设的全部条件。
+
+\textbf{第三层：对前 $n-1$ 条边也取平均。}依次使用塔式性质、第一层不等式、归纳假设和塔式性质，得到
+\begin{align*}
+ \EE_p[fg]
+ &=\EE_p\!\left[\EE_p[fg\mid\mathcal F_{n-1}]\right]\\
+ &\ge\EE_p[\bar f\bar g]\\
+ &\ge\EE_p[\bar f]\EE_p[\bar g]\\
+ &=\EE_p[f]\EE_p[g].
+\end{align*}
+归纳完成。结合此前的有限边逼近，命题2.3对整个可数边集上的有界递增函数成立，再取指示函数得到事件版本。
+
+\calnote{第6页末写 $\EE_{\omega_n}(f\mid\mathcal F_{n-1})$，混合了“只对最后一条边平均”与“在整个概率空间取条件期望”两套记号。准确写法是
+$\EE_p[f\mid\mathcal F_{n-1}](a)=\EE_{\omega_n}[f(a,\omega_n)]=\bar f(a)$；$g$ 同理。其中 $\mathcal F_{n-1}=\sigma(\omega_1,\ldots,\omega_{n-1})$ 应明确给出。}
+
+\calnote{第7页开头称在最后一个坐标上使用“归纳假设”，更准确地说这里使用的是已经证明的 $n=1$ 情形；后面处理 $\bar f,\bar g$ 时才使用 $n-1$ 维归纳假设。另外，原文 $\EE_p(fg)=\EE_p(\EE_p(fg\mid\omega_1,\ldots,\omega_{n-1})$ 的外层右括号漏写，应补齐为上述塔式等式。}
+
+\subsection{习题9：为什么递减事件也满足哈里斯不等式}
+\source{第7页习题9}
+设 $A,B$ 都递减。它们的补事件 $A^c,B^c$ 都递增，所以
+\[
+ \PP_p(A^c\cap B^c)\ge\PP_p(A^c)\PP_p(B^c).
+\]
+利用德摩根律与容斥公式，左边为
+\[
+ 1-\PP_p(A)-\PP_p(B)+\PP_p(A\cap B),
+\]
+右边为
+\[
+ (1-\PP_p(A))(1-\PP_p(B))
+ =1-\PP_p(A)-\PP_p(B)+\PP_p(A)\PP_p(B).
+\]
+消去共同的项，便得到
+\[
+ \boxed{\PP_p(A\cap B)\ge\PP_p(A)\PP_p(B).}
+\]
+也可用函数版本一行证明：若 $f,g$ 都递减，则 $-f,-g$ 都递增，应用哈里斯不等式后两个负号相消，仍得到 $\EE_p[fg]\ge\EE_p[f]\EE_p[g]$。
+
+作为方向检查，若 $A$ 递增而 $B$ 递减，则对 $A,B^c$ 使用哈里斯不等式，整理后得到相反方向
+\[
+ \PP_p(A\cap B)\le\PP_p(A)\PP_p(B).
+\]
+所以不能不检查事件的单调方向就使用某一个固定方向的不等式。
+
+\subsection{习题10：递增事件生成整个乘积 \texorpdfstring{$\sigma$}{σ} 代数}
+\source{第7页习题10}
+记所有可测递增事件组成的族为 $\mathcal I$。题目所说 ``span the product $\sigma$-algebra''，意思是
+\[
+ \boxed{\sigma(\mathcal I)=\mathcal F,}
+\]
+这里是\textbf{生成 $\sigma$ 代数}，不是线性空间中的张成，也不是说每个可测事件都递增。
+
+证明很直接。对每条边 $e$，令 $O_e=\{\omega_e=1\}$，则 $O_e$ 递增，所以 $O_e\in\mathcal I$。有限坐标柱事件可写成
+\[
+ \{\omega_e=a_e,\ e\in F\}
+ =\bigcap_{\substack{e\in F\colon a_e=1}}O_e
+  \cap\bigcap_{\substack{e\in F\colon a_e=0}}O_e^c,
+\]
+其中 $F\subset E$ 有限。$\sigma(\mathcal I)$ 对补集和有限交封闭，因而包含所有这些柱事件；柱事件生成 $\mathcal F$，故 $\mathcal F\subseteq\sigma(\mathcal I)$。反向包含由 $\mathcal I\subseteq\mathcal F$ 立即成立。
+
+例如，“边 $e$ 关闭”是递减事件，但它是递增事件 $O_e$ 的补集，仍属于由递增事件生成的 $\sigma$ 代数。也不要据此认为哈里斯不等式自动推广到任意两个可测事件：当 $A=O_e$、$B=O_e^c$ 且 $0<p<1$ 时，交集概率为0，反而小于 $p(1-p)$。\textbf{生成性不是不等式对所有事件成立的理由。}
+
+\subsection{习题11：平方根技巧及其用途}
+\source{第7页习题11、式(2.1)及紧随其后的说明}
+对 $n\ge1$ 个递增事件 $A_1,\ldots,A_n$，题目要求证明
+\[
+ \boxed{\max_{1\le i\le n}\PP_p(A_i)
+ \ge1-\left(1-\PP_p\!\left(\bigcup_{i=1}^n A_i\right)\right)^{1/n}.}
+\]
+证明的关键是先看所有事件都不发生的概率。因为 $A_i^c$ 都递减，且递减事件的有限交仍递减，反复使用习题9，得到
+\[
+ 1-\PP_p\!\left(\bigcup_{i=1}^nA_i\right)
+ =\PP_p\!\left(\bigcap_{i=1}^nA_i^c\right)
+ \ge\prod_{i=1}^n(1-\PP_p(A_i)).
+\]
+令 $M=\max_i\PP_p(A_i)$。每个因子都满足 $1-\PP_p(A_i)\ge1-M$，所以
+\[
+ 1-\PP_p\!\left(\bigcup_{i=1}^nA_i\right)\ge(1-M)^n.
+\]
+两边取 $n$ 次方根，再移项，即得所需结论。
+
+\textbf{它比并集界强在哪里？}若并集的概率至少为 $1-\varepsilon$，上式给出
+\[
+ \max_i\PP_p(A_i)\ge1-\varepsilon^{1/n}.
+\]
+对固定的 $n$，当 $\varepsilon\to0$ 时，这个下界趋于1；普通并集界只能给出 $\max_i\PP_p(A_i)\ge(1-\varepsilon)/n$。这种加强来自递增事件的正关联，不适用于任意事件。若 $n$ 也变化，就要直接考察 $\varepsilon^{1/n}$，不能只看 $\varepsilon\to0$。
+
+当 $n=2$ 时确实出现平方根，因此称为平方根技巧（square-root trick）；对一般 $n$ 仍沿用该名称。如果若干事件由对称性具有相同概率，那么最大值就是每一个事件的概率，所得下界对每一个事件都成立。例如，四个方向对称时，会得到四次方根形式。这是后面将“连接到某一侧”推广到“连接到指定一侧”的常用工具。
+
+\calnote{原文式(2.1)右端的圆括号、方括号没有正确配对，应写成本文的 $1-(1-\PP_p(\bigcup_iA_i))^{1/n}$；其数学意图没有问题。题目前后重复出现 ``Show that''，可删去一处。紧随题目的 ``called the (2.1)'' 漏写名称，应理解为“式(2.1)所述的平方根技巧”。}
+
+\subsection{第2.2节校读索引与使用条件}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}@{}}
+\toprule
+原文位置 & 问题或省略之处 & 修正或补充\\
+\midrule
+\endhead
+第6页命题之后 & 条件概率形式未说明分母为正 & 使用 $\PP_p(A\mid B)$ 时须有 $\PP_p(B)>0$。\\
+第6页叙述 & ``There three authors''；``occurs suggest'' & 分别改为 ``These three authors'' 和 ``occurs suggests''。\\
+第6页证明开头 & 有限坐标平均后的递增性及取极限步骤略去 & 用乘积测度积分证明递增性，用有界性及控制收敛通过期望。\\
+第6页证明开头 & ``the later'' & 应为 ``the latter''，指后者。\\
+第6页末 & $\EE_{\omega_n}(f\mid\mathcal F_{n-1})$ 的记号混用 & 写成 $\EE_p[f\mid\mathcal F_{n-1}](a)=\EE_{\omega_n}[f(a,\omega_n)]$。\\
+第7页开头 & 将最后一条边上的应用称为归纳假设 & 此处直接用一维基础情形，随后才用 $n-1$ 维归纳假设。\\
+第7页证明等式 & 迭代期望漏掉外层右括号 & 补为 $\EE_p[fg]=\EE_p[\EE_p[fg\mid\mathcal F_{n-1}]]$。\\
+第7页习题10 & ``span'' 容易误读 & 指生成乘积 $\sigma$ 代数，不是每个事件都递增。\\
+第7页习题11 & 括号不匹配，重复 ``Show that''，名称漏写 & 统一括号并明确名称为平方根技巧。\\
+\bottomrule
+\end{longtable}
+实际使用时，应先确认是在本节的伯努利乘积测度下，并检查两个事件的单调方向：同为递增或同为递减时，交集概率不小于概率之积；一增一减时方向相反。函数版本还须满足相应的有界可测条件。无限边事件可以使用命题2.3，但其合法性来自证明中的有限坐标逼近，而不是直接在无限个坐标上作有限维归纳。
+\clearpage
+\fancyhead[R]{\small 第2.3节：不交发生与BK不等式}
+\section{第2.3节：不交发生与BK--Reimer不等式}
+\source{第7页第2.3节开头，至第9页习题15结束}
+第2.2节估计两个递增事件\textbf{同时发生}的概率。本节进一步要求：两个事件能够由两组互不重叠的边状态分别保证发生。这称为不交发生（disjoint occurrence），原文的表述是 realized disjointly。它对应的概率有一个乘积\textbf{上界}，方向与哈里斯不等式相反，但所估计的事件也不同。
+
+下文先解释见证和 $A\circ B$，再介绍命题2.4、推论2.5及两种证明，最后按顺序讨论习题12--15。校读时将明确的笔误、需要补充的证明步骤和暂不能直接验证的常数分别说明。
+
+\subsection{见证：哪些边的状态足以保证事件成立}
+\source{第7页第2.3节第一段}
+设 $A\in\mathcal F$，固定构型 $\omega$。边集 $I\subset E$ 称为 $A$ 在 $\omega$ 下的\textbf{见证}（witness），如果
+\[
+ \boxed{\omega'|_I=\omega|_I\quad\Longrightarrow\quad\omega'\in A
+ \qquad\text{对每个构型 }\omega'.}
+\]
+也可定义柱集 $[\omega]_I:=\{\omega':\omega'|_I=\omega|_I\}$，再写成 $[\omega]_I\subset A$。取 $\omega'=\omega$，便知这个条件本身已经蕴含 $\omega\in A$。
+
+其含义是：只查看 $I$ 上\textbf{实际观察到的状态}，就已经能确定 $A$ 成立；未查看的边无论怎样改变，都不能破坏 $A$。这里固定的是状态，有些边可能开放，有些边可能关闭。一般事件的见证不必只包含开放边。
+
+例如，对于 $A=\{s\conn t\}$，构型中的一条 $s$ 到 $t$ 的开放路径的边集就是见证。保留这些边开放，即使其他边全部关闭，连接仍然存在。对于 $A=\{\omega_e=0\}$，见证 $\{e\}$ 提供的则是关闭状态。
+
+同一个构型可能有多个见证，见证也不必最小。\textbf{见证不等于关键边：}见证是一组足以保证事件成立的边状态；关键边则要求切换这一条边就会改变事件真假。例如，有两条替代开放路径时，每条路径都能见证连接，但路径上的边未必关键。
+
+对递增事件，见证可以只取开放边。事实上，若 $I$ 是见证，令 $I_+=\{e\in I:\omega_e=1\}$。把其他所有边设为关闭所得的构型，仍与 $\omega$ 在 $I$ 上一致，所以属于 $A$。任意保留 $I_+$ 开放的构型都大于这个构型，故也属于 $A$。于是 $I_+$ 仍是见证。
+
+\calnote{原文 ``there is a set $I\subset E$ is a witness'' 语法不完整，应表述为“集合 $I$ 是见证，当且仅当……”。括号中的 $\omega_I\in A$ 未定义且易误解：限制构型 $\omega|_I$ 通常不是完整空间 $\Omega$ 中的元素。本文用 $[\omega]_I\subset A$ 准确表达，不将它解释为把其余边自动设为0。}
+
+\subsection{不交发生事件的定义及其与交集的区别}
+\source{第7页见证定义之后}
+定义
+\[
+ \boxed{\omega\in A\circ B
+ \iff\exists I,J\subset E:\ I\cap J=\varnothing,\quad
+ [\omega]_I\subset A,\quad[\omega]_J\subset B.}
+\]
+两份证据必须来自\textbf{同一个构型}，但不能使用同一条边。见证 $I=I(\omega)$、$J=J(\omega)$ 可以随构型改变，并不是预先划定一组边负责 $A$、另一组负责 $B$。对于依赖有限边集 $F$ 的事件，见证可以限制在 $F$ 内，因此定义只涉及有限多种见证选择，$A\circ B$ 是可测的有限坐标事件。
+
+不交发生首先要求两事件都发生，所以总有
+\[
+ A\circ B\subseteq A\cap B.
+\]
+但是通常不能取等号。若 $A=B=\{\omega_e=1\}$，则 $A\cap B=A$；而任何见证都必须包含 $e$，不可能找到两份不交见证，所以 $A\circ B=\varnothing$。因此“不交”不是说事件互斥，而是说实现事件的\textbf{见证边集不交}。
+
+如果 $A,B$ 分别只依赖确定的不交边集 $F,G$，那么在 $A\cap B$ 上，$F,G$ 本身就是不交见证。因此 $A\circ B=A\cap B$，再由边状态独立性得到
+\[
+ \PP_p(A\circ B)=\PP_p(A)\PP_p(B).
+\]
+这只是特殊情形；一般构型依赖的见证不能被直接当作两个确定的独立坐标集合。
+
+\subsection{连接事件的例子：边不相交的开放路径}
+\source{第7页命题2.4前的例子}
+取 $A=\{x\conn x'\}$、$B=\{y\conn y'\}$。这时 $A\circ B$ 表示可以找到两条开放路径，分别连接两对端点，且没有共同的边。它们可以经过同一个顶点；此处的随机坐标是边，而不是顶点。
+
+为什么这一解释与见证定义等价？两条边不交的开放路径显然提供不交见证。反过来，对连接事件的见证，只保留见证中的开放边，关闭其他边后连接仍必须成立，因此其中能够选出一条实现连接的开放路径。对不交见证分别这样做，就得到边不相交的路径。
+
+尤其是，$A=\{s\conn t\}$ 时，$A\circ A$ 表示有两条边不相交的 $s$ 到 $t$ 的开放路径，而 $A\cap A=A$ 只要求一条。原文 ``two disjoint paths'' 在这里应明确读作\textbf{边不相交}（edge-disjoint），不应加强为顶点不相交。
+
+\subsection{命题2.4：BK--Reimer不等式}
+\source{第7页命题2.4及第8页开头}
+若 $A,B$ 都只依赖有限多条边，则
+\[
+ \boxed{\PP_p(A\circ B)\le\PP_p(A)\PP_p(B).}
+\]
+当两事件递增时，这是 van den Berg--Kesten 不等式，简称 BK 不等式；Reimer 的结果允许一般事件。因此\textbf{命题2.4整体不要求递增性}。若 $\PP_p(B)>0$，利用 $A\circ B\subseteq B$，可等价改写成
+\[
+ \PP_p(A\circ B\mid B)\le\PP_p(A).
+\]
+这与哈里斯不等式并不矛盾。对于递增的有限边事件，实际上有
+\[
+ \boxed{\PP_p(A\circ B)\le\PP_p(A)\PP_p(B)\le\PP_p(A\cap B).}
+\]
+交集允许两个事件共享同一批有利的开放边；不交发生则要求两份互不重叠的证据。
+
+原文把递增情形的证明放在习题12，将一般情形的 Reimer 证明省略，并指出后续应用常可用探索论证代替 BK。本文依照这个顺序，先讲应用，再在习题12处补出有限递增情形的证明，不把它误当成一般 Reimer 不等式的证明。
+
+\calnote{原文反复强调只在有限边系统中使用本命题，这应理解为此处的定理范围及使用要求，而不是断言所有无限系统版本都不成立。对连接事件可以先限制在有限盒子中再取极限，推论2.5正是这样做的。第8页 ``harder to use and really necessary'' 与上下文语意不协调，可能意为 ``rarely necessary''；这只是疑似措辞问题，不能据此断定作者原意。}
+
+\subsection{推论2.5：用顶点边界分解连接概率}
+\source{第8页推论2.5}
+若 $S\subset\ZZ^d$ 是包含原点的有限顶点集，$x\notin S$，则
+\[
+ \boxed{\PP_p(0\conn x)
+ \le\sum_{y\in\partial S}
+ \PP_p(0\mathrel{\overset S\longleftrightarrow}y)\PP_p(y\conn x).}
+\]
+这里 $0\mathrel{\overset S\longleftrightarrow}y$ 表示存在一条两端点都在 $S$ 内的边组成的开放路径；内部顶点边界为
+\[
+ \partial S=\{y\in S:\exists z\notin S,\ yz\in E\}.
+\]
+原文边界定义中的 ``connected in $\ZZ^d$'' 应理解为\textbf{直接相邻}，不能理解成存在任意长度的格点路径，否则任何点都能连接到外部，定义就失去边界含义。
+
+该式把远距离连接拆成“在 $S$ 内到达某个边界点”与“从该点继续连到目标”两部分。这里求和对象是顶点 $y$，\textbf{没有额外的因子 $p$}，因为尚未单独指定某条出口边；从 $y$ 出发的后续连接已经包含可能的出口。本式与第3节的 $p\sum_{yz\in\Delta S}$ 不是同一个表达。
+
+\subsection{推论2.5的第一种证明：有限盒子内使用BK}
+取 $N$ 足够大，使 $S\cup\{x\}\subset\Lambda_N$。如果 $0$ 在 $\Lambda_N$ 内连接到 $x$，可以选一条自避开放路径 $\gamma$。由于 $0\in S$、$x\notin S$，它必然遇到 $\partial S$。令 $y$ 是首次遇到的边界顶点。
+
+路径从 $0$ 到 $y$ 的部分完全位于 $S$ 中，剩余部分位于 $\Lambda_N$ 中；自避性保证两段不共用边，所以
+\[
+ \{0\mathrel{\overset{\Lambda_N}\longleftrightarrow}x\}
+ \subseteq\bigcup_{y\in\partial S}
+ \left(\{0\mathrel{\overset S\longleftrightarrow}y\}
+ \circ\{y\mathrel{\overset{\Lambda_N}\longleftrightarrow}x\}\right).
+\]
+若 $0\in\partial S$，允许 $y=0$，第一段是零长度路径，其连接事件有空见证，这不会造成问题。对上式使用并集界，再对每项使用有限边 BK 不等式：
+\[
+ \PP_p(0\mathrel{\overset{\Lambda_N}\longleftrightarrow}x)
+ \le\sum_{y\in\partial S}
+ \PP_p(0\mathrel{\overset S\longleftrightarrow}y)
+ \PP_p(y\mathrel{\overset{\Lambda_N}\longleftrightarrow}x).
+\]
+此时两个事件都只依赖有限边集，应用合法。最后令 $N\to\infty$：任意连接路径有限，最终被某个盒子包含，所以这些有限盒连接事件递增到整个格点图上的连接事件。再利用 $\partial S$ 有限，可以在有限和中逐项取极限，得到推论。
+
+\subsection{原文的随机游走类比}
+\source{第8页推论第一种证明之后}
+原文将连接概率的分解与随机游走的格林函数（Green function）估计类比。设
+\[
+ G_S(u,v)=\mathbb E_u\!\left[\sum_{t=0}^{\tau_{S^c}-1}\mathbf1_{\{X_t=v\}}\right],
+\]
+其中 $X_t$ 是简单随机游走，$\tau_{S^c}$ 是首次离开 $S$ 的时间；$G_{\ZZ^d}$ 则不作杀死。讲义写出
+\[
+ G_{\ZZ^d}(0,x)\le\sum_{y\in\partial S}G_S(0,y)G_{\ZZ^d}(y,x),
+ \qquad x\notin S.
+\]
+理由是：到达 $x$ 前必先到达内部边界。令 $\tau$ 为首次到达 $\partial S$ 的时间，用强马尔可夫性质，先按 $X_\tau=y$ 分解未来访问 $x$ 的期望次数；首次到达边界点 $y$ 的概率不超过被杀死前访问 $y$ 的期望次数 $G_S(0,y)$，便得到该上界。
+
+这个类比帮助理解“内部连接乘以剩余连接”的形式，不表示渗流簇就是随机游走。还应注意：二维简单随机游走常返，整个平面的格林函数可为无穷；要获得有限数值的比较，可在有限大盒子中杀死游走，或在瞬态维数中讨论。原文的类比不提供二维格林函数有限性的结论。
+
+\subsection{不用BK的证明：原文哪里需要修正}
+\source{第8页末及第9页开头}
+原文定义原点在 $S$ 内的簇
+\[
+ \mathcal C:=\{z\in S:0\mathrel{\overset S\longleftrightarrow}z\}.
+\]
+随后声称能选到 $y\in\partial S$，使 $0\mathrel{\overset S\longleftrightarrow}y$ 且 $y\mathrel{\overset{\mathcal C^c}\longleftrightarrow}x$。\textbf{按前面“路径的所有顶点都在指定集合内”的定义，后一表达不能成立：前一条件已保证 $y\in\mathcal C$，所以起点根本不在 $\mathcal C^c$ 中。}
+
+即便把记号宽松理解为“除起点外都避开 $\mathcal C$”，还要进一步限制第一步：不能使用从 $\mathcal C$ 到 $S\setminus\mathcal C$ 的边，因为这些边已经在探索簇时被确定为关闭，不能再声称与簇事件独立。下面给出一份保持原证明思路、且独立性可以逐边检查的修正版。
+
+\calnote{第8页末的 ``an edge $y\in\partial S$'' 应改为 ``a vertex''；且相关选择是在事件 $\{0\conn x\}$ 上进行，不是仅由 $x\notin S$ 就能保证。第9页关于 $y\mathrel{\overset{C^c}\longleftrightarrow}x$ “只依赖两端都在 $C$ 外的边”的说法也遗漏了从起点 $y\in C$ 离开的那条边，需要整体修正，而不只是改一个符号。}
+
+\subsection{不用BK的证明：按已探索簇分解并恢复独立性}
+\textbf{第一步：固定簇的可能取值。}对确定的 $C\subset S$，定义已探索边集
+\[
+ D_C:=\{uv\in E:u,v\in S,\ \{u,v\}\cap C\ne\varnothing\}.
+\]
+事件 $\{\mathcal C=C\}$ 只依赖 $D_C$：它要求 $C$ 内顶点通过开放边连接到原点，并要求 $C$ 到 $S\setminus C$ 的所有边关闭。它不需要查看 $S$ 内两端都在 $S\setminus C$ 的边，更不需要查看跨出 $S$ 的边。不含原点或不可能连通的 $C$ 对应零概率事件。
+
+从整个格点图中删除边集 $D_C$，得到确定图 $H_C$。记
+\[
+ B_{y,C}:=\{y\text{ 在 }H_C\text{ 中通过开放路径连接到 }x\}.
+\]
+该事件仅依赖 $E\setminus D_C$ 上的状态，所以与 $\{\mathcal C=C\}$ 独立。由于只是删边，显然有 $B_{y,C}\subseteq\{y\conn x\}$。
+
+\textbf{第二步：解释为什么连接事件会产生这样的出口。}在 $\{0\conn x\}$ 上选一条自避开放路径，令 $y$ 为这条路径\textbf{最后一次访问 $\mathcal C$} 的顶点。因为 $x\notin S$，路径在 $y$ 后还有下一顶点 $z$。不可能有 $z\in S$：若有，开放边 $yz$ 加上 $0$ 到 $y$ 的内部连接，就会使 $z\in\mathcal C$，与“最后一次”矛盾。因此 $z\notin S$，从而 $y\in\mathcal C\cap\partial S$。
+
+从 $y$ 到 $z$ 的第一条边跨出 $S$，不属于 $D_{\mathcal C}$；其余路径顶点都不在 $\mathcal C$，所用边也不属于 $D_{\mathcal C}$。所以后半段是一条 $H_{\mathcal C}$ 中的开放路径。于是
+\[
+ \{0\conn x\}
+ \subseteq\bigcup_{C\subset S}\ \bigcup_{y\in C\cap\partial S}
+ \bigl(\{\mathcal C=C\}\cap B_{y,C}\bigr).
+\]
+\textbf{第三步：并集界、独立性和簇取值分解。}由上式，
+\begin{align*}
+ \PP_p(0\conn x)
+ &\le\sum_{y\in\partial S}\sum_{\substack{C\subset S\colon y\in C}}
+    \PP_p(\mathcal C=C)\PP_p(B_{y,C})\\
+ &\le\sum_{y\in\partial S}\PP_p(y\conn x)
+       \sum_{\substack{C\subset S\colon y\in C}}\PP_p(\mathcal C=C)\\
+ &=\sum_{y\in\partial S}\PP_p(y\conn x)
+       \PP_p(0\mathrel{\overset S\longleftrightarrow}y).
+\end{align*}
+最后一步使用 $\{y\in\mathcal C\}=\{0\mathrel{\overset S\longleftrightarrow}y\}$。这就给出不使用 BK 的完整证明。关键是先把随机簇固定成确定的 $C$，再明确分开已探索边 $D_C$ 与未探索边，而不是笼统地说“随机簇内外独立”。
+\subsection{习题12：用复制坐标的方法证明递增事件的BK不等式}
+\source{第9页习题12}
+这道题只证明\textbf{递增事件}的 BK 不等式，不是一般事件的 Reimer 不等式。设 $A,B$ 只依赖有限边集 $E=\{e_1,\ldots,e_n\}$。复制这些边，在
+\[
+ \widehat E=\{e_1,\ldots,e_n,e'_1,\ldots,e'_n\}
+\]
+上取参数均为 $p$ 的独立伯努利乘积测度 $\widehat\PP_p$。对 $1\le j\le n+1$ 定义
+\[
+ \omega^j=(\widehat\omega_{e_1},\ldots,\widehat\omega_{e_{j-1}},
+              \widehat\omega_{e'_j},\ldots,\widehat\omega_{e'_n}),\qquad
+ \widehat A_j=\{\omega^j\in A\},\quad
+ \widehat B=\{\omega^{n+1}\in B\}.
+\]
+其中 $j=n+1$ 时没有带撇坐标。这个构造逐步把 $A$ 使用的独立副本换回原坐标：$\widehat A_1$ 与 $\widehat B$ 使用完全不相交的坐标，而 $\widehat A_{n+1}$ 与 $\widehat B$ 使用同一组原坐标。
+
+\textbf{第一问：两个端点。}因为 $\widehat A_1$ 与 $\widehat B$ 依赖的坐标集不交，它们同时发生就自动有不交见证，所以
+\[
+ \widehat\PP_p(\widehat A_1\circ\widehat B)
+ =\widehat\PP_p(\widehat A_1\cap\widehat B)
+ =\PP_p(A)\PP_p(B).
+\]
+另一个端点的带撇坐标完全无关，因此
+\[
+ \widehat\PP_p(\widehat A_{n+1}\circ\widehat B)=\PP_p(A\circ B).
+\]
+
+\textbf{第二问：构造一步注入。}固定 $j\le n$，记
+$D=\widehat A_{j+1}\circ\widehat B$、$F=\widehat A_j\circ\widehat B$。
+以下见证均取为开放边组成的见证，并限制在相应事件实际依赖的坐标中。定义
+\[
+ D_0=\{\widehat\omega\in D:\text{存在不交见证对 }(I,J)
+       \text{ 使 }e_j\notin I\},
+\]
+其中 $I$ 见证 $\widehat A_{j+1}$，$J$ 见证 $\widehat B$。设
+\[
+ s(\widehat\omega)=
+ \begin{cases}
+ \widehat\omega,&\widehat\omega\in D_0,\\
+ \text{交换 }e_j\text{ 与 }e'_j\text{ 的状态},&\widehat\omega\in D\setminus D_0.
+ \end{cases}
+\]
+注意这里检验的是\textbf{能与 $B$ 的见证配成不交对的 $A$ 见证}，不能任取一个孤立的 $A$ 见证。
+
+先证明 $s(D)\subset F$。若属于 $D_0$，原来的 $I$ 不用 $e_j$，也不用 $e'_j$，所以它在把第 $j$ 个输入坐标换成 $e'_j$ 后仍见证 $\widehat A_j$；$J$ 保持不变。若不属于 $D_0$，选任一不交见证对，则 $e_j\in I$，因而 $\widehat\omega_{e_j}=1$、$e_j\notin J$。交换后
+\[
+ I'=(I\setminus\{e_j\})\cup\{e'_j\}
+\]
+是 $\widehat A_j$ 的开放见证，$J$ 仍然是 $\widehat B$ 的开放见证。又因 $J$ 只用原坐标，$I'\cap J=\varnothing$。
+
+再证明单射性。两个都使用恒等映射的点不可能碰撞，两个都使用交换的点也不可能碰撞。只须排除两种分支之间的碰撞。交换分支的 $e_j$ 状态必为 $1$；若 $e'_j$ 也为 $1$，交换没有改变构型，不会与另一个不同构型相撞。唯一需要检查的是
+\[
+ (\widehat\omega_{e_j},\widehat\omega_{e'_j})=(1,0)
+ \quad\longmapsto\quad(0,1).
+\]
+假设右边的构型恰是 $D_0$ 中的另一点。它具有一对开放的不交见证：两者都不用关闭的 $e_j$，且源事件 $\widehat A_{j+1}$、$\widehat B$ 都不依赖 $e'_j$，故也可不用 $e'_j$。这对见证在左边的构型中原封不动地有效，且 $A$ 的见证不用 $e_j$。于是左边也属于 $D_0$，与其被划入交换分支矛盾。
+
+最后，交换两个同参数的独立伯努利坐标不改变构型的概率质量；恒等映射当然也不改变。因此
+\[
+ \widehat\PP_p(D)
+ =\sum_{\widehat\omega\in D}\widehat\PP_p(\{s(\widehat\omega)\})
+ \le\widehat\PP_p(F).
+\]
+这里单射性保证求和没有重复计算像点。于是 $j\mapsto\widehat\PP_p(\widehat A_j\circ\widehat B)$ 单调不增，结合两个端点即得
+\[
+ \PP_p(A\circ B)\le\PP_p(A)\PP_p(B).
+\]
+
+\calnote{原文 $\omega^j$ 的定义写成 $j\le n$，但随后使用 $\omega^{n+1}$，应把范围补为 $1\le j\le n+1$。原文概率质量等式右边的 $\PP_p[s(\widehat\omega)]$ 应使用复制空间上的测度，与左边一致；每个坐标的伯努利参数也应明确均为 $p$。}
+\calnote{注入构造中的 ``there exists $I$ not containing $e_j$'' 必须理解为存在\emph{与某个 $J$ 不交的见证对}。否则构造可能失败。例如 $A=\{e\text{ 开}\}\cup\{f\text{ 开}\}$、$B=\{f\text{ 开}\}$，源构型 $e=f=1$、$e'=0$。源事件有不交见证 $\{e\},\{f\}$，也有单独的 $A$ 见证 $\{f\}$ 避开 $e$；但若因此不作交换，目标事件 $\{e'\text{ 开或 }f\text{ 开}\}$ 与 $B$ 没有不交见证。上面的 $D_0$ 定义补足了必要条件。}
+
+\subsection{习题13：BK不等式可以严格成立}
+\source{第9页习题13}
+取一条边 $e$，令 $A=B=\{\omega_e=1\}$。这个事件的每个见证必须包含 $e$，因此 $A\circ B=\varnothing$。当 $0<p<1$ 时，
+\[
+ \PP_p(A\circ B)=0<p^2=\PP_p(A)\PP_p(B).
+\]
+这再次说明“同一事件发生两次”必须有两份不交证据，仅有事件本身发生是不够的。这个例子在 $p=1$ 时也严格成立；若 $p=0$，改取 $A=B=\{\omega_e=0\}$ 即可。见证要求对所有相容构型保证事件成立，而不是仅在测度的支撑上保证成立，因此参数端点处也不能忽略见证的定义。
+
+\subsection{习题14：平面对偶、双臂事件与连接概率的下界}
+\source{第9页习题14；平面对偶将在第4节正式介绍}
+本题在 $\ZZ^2$ 上取 $p=1/2$、$n\ge1$，令
+\[
+ R=[-n,n]\times[0,2n-1],\qquad
+ C_n(v)=\{v\conn v+\partial\Lambda_n\},\qquad
+ \theta_n=\PP_{1/2}(C_n(0)).
+\]
+这里 $\theta_n$ 是有限距离的单臂概率，不是无限簇概率 $\theta(p)$。
+
+\textbf{第一问的穿越概率。}设 $H_n$ 是 $R$ 内从左到右的开放穿越事件。平面对偶告诉我们：不存在这样的原图开放穿越，当且仅当存在从上到下的对偶开放穿越，其中对偶边开放意味着其对应的原图边关闭。这两个事件互斥且穷尽所有构型。
+
+为何高度是 $2n-1$ 而不是 $2n$？考虑边界外的对偶端点后，对偶穿越所处的矩形宽、高分别为 $2n-1$ 和 $2n$，旋转 $90$ 度后与原矩形的左右穿越问题相同。穿越端点处无关的边不影响事件。在 $p=1/2$ 时，原图开放边与对偶开放边具有相同的独立分布。因此互补的两个穿越事件等概率，得到
+\[
+ \PP_{1/2}(H_n)=\frac12.
+\]
+这是平面几何与 $p=1/2$ 的特殊性质；在一般维数或一般参数下不能照搬。
+
+\textbf{第二问：自避路径的含义与题意疑点。}任意有限开放路径都可以删除回路，得到端点相同的自避开放路径。因此，若题目中的 $H'_n$ 指“存在自避\emph{开放}的左右穿越”，则 $H'_n=H_n$，概率仍是 $1/2$。但原文只写 ``a self-avoiding path''，没有写 ``open''。若严格按字面，底层矩形中总有一条水平自避路径，此时 $H'_n$ 是必然事件，概率是 $1$。这两种读法必须区分；结合第三问的用途，补上 ``open'' 是自然的解释。
+
+\textbf{第三问：由穿越产生两条不交的臂。}在 $H_n$ 上取一条自避开放穿越。它必经过中线上的某个顶点 $v=(0,j)$，其中 $0\le j\le2n-1$。从 $v$ 沿这条路径向两侧走，分别到达左右边界；两段除了 $v$ 外没有公共顶点，当然也没有公共边。两侧端点与 $v$ 的水平距离都是 $n$，所以把每段截在首次到达 $v+\partial\Lambda_n$ 的位置，就得到 $C_n(v)$ 的两份不交开放见证。于是
+\[
+ H_n\subseteq\bigcup_{j=0}^{2n-1}
+       \bigl(C_n((0,j))\circ C_n((0,j))\bigr).
+\]
+并集界与平移不变性给出可直接验证的估计
+\[
+ \frac12\le2n\,\PP_{1/2}(C_n(0)\circ C_n(0)),\qquad
+ \boxed{\PP_{1/2}(C_n(0)\circ C_n(0))\ge\frac1{4n}.}
+\]
+事件 $C_n(v)$ 只需检查 $v+\Lambda_n$ 内的边：一条到达边界的路径可以在首次到达处截断。因此可以直接使用有限边版本的 BK 不等式：
+\[
+ \frac1{4n}\le\PP_{1/2}(C_n(0)\circ C_n(0))\le\theta_n^2,
+ \qquad\boxed{\theta_n\ge\frac1{2\sqrt n}.}
+\]
+它表达了本题的核心：临界候选参数 $1/2$ 下，连接概率至少具有这个量级的多项式下界，不能呈指数衰减。双臂事件（two-arm event）在这里指两条\emph{开放}且边不交的臂，不要与后面可能出现的一条原图开放臂加一条对偶开放臂混淆。
+
+\calnote{原文第三问要求的常数是 $1/(2n)$，而上述标准的中线并集论证严格得到 $1/(4n)$：中线上有 $2n$ 个候选顶点，穿越概率是 $1/2$。不能在这一步漏掉因子 $2$。这里将 $1/(4n)$ 作为已证明的版本；原文更强的 $1/(2n)$ 是否成立，需要额外论证，本文不把“当前证明不够强”当成该命题错误的证明，也不将其列为已确认的笔误。若能证明原文更强估计，BK 相应给出 $\theta_n\ge1/\sqrt{2n}$。}
+
+\textbf{回到第一问的单臂下界。}直接从穿越的左端点作并集界，只能得到
+\[
+ H_n\subseteq\bigcup_{j=0}^{2n-1} C_{2n}((-n,j)),
+ \qquad\theta_{2n}\ge\frac1{4n},
+\]
+不能直接推出原文的 $1/(2n)$。不过，原文第一问的结论可以利用刚证明的双臂估计验证：当 $n\ge2$ 时，
+\[
+ \theta_{2n}\ge\frac1{2\sqrt{2n}}\ge\frac1{2n}.
+\]
+当 $n=1$ 时，从原点沿四个坐标方向各走两步，得到四条边集两两不交的路径，每条全开的概率为 $1/4$。所以
+\[
+ \theta_2\ge1-(3/4)^4>1/2.
+\]
+这样证明了第一问所写的下界，但论证顺序需要借用第三问的思想；仅写“由穿越概率和并集界立即得到”是不充分的。
+
+\subsection{习题15：有限集合上的收缩条件推出指数衰减}
+\source{第9页习题15}
+设 $S\subset\ZZ^d$ \textbf{有限且包含原点}，记
+\[
+ \psi_p(S)=\sum_{y\in\partial S}\PP_p(0\mathrel{\overset S\longleftrightarrow}y).
+\]
+若 $\psi_p(S)<1$，则存在 $c>0$，使所有整数 $n\ge1$ 满足
+\[
+ \PP_p(0\conn\partial\Lambda_n)\le e^{-cn}.
+\]
+直观上，原点的内部开放簇每尝试穿出这样一个固定大小的区域，就要支付一个严格小于 $1$ 的总概率因子；距离越远，可以重复的次数越多。
+
+\textbf{第一步：把推论推广到目标集合。}对有限目标集 $T$，若 $T\cap S=\varnothing$，完全相同的首次到达 $\partial S$、截断路径与 BK 论证给出
+\[
+ \PP_p(0\conn T)\le\sum_{y\in\partial S}
+ \PP_p(0\mathrel{\overset S\longleftrightarrow}y)\PP_p(y\conn T).
+\]
+若连接允许走出任意大盒子，仍先限制在有限盒中，再取递增极限。注意不能简单地对原推论中的目标顶点 $x\in T$ 求和，那会额外产生一个不需要的因子。
+
+\textbf{第二步：得到固定步长的递推。}选整数 $L\ge1$，使 $S\subset\Lambda_{L-1}$，令
+\[
+ a_m=\PP_p(0\conn\partial\Lambda_m),\qquad a_0=1,
+ \qquad q=\psi_p(S)<1.
+\]
+对 $k\ge1$，$\partial\Lambda_{kL}$ 与 $S$ 不交。若 $y\in\partial S$，则 $\lVert y\rVert_\infty\le L-1$。从 $y$ 到 $\partial\Lambda_{kL}$ 的路径必先到达以 $y$ 为中心、半径 $(k-1)L$ 的边界，因为其终点 $z$ 满足
+\[
+ \lVert z-y\rVert_\infty\ge kL-(L-1)>(k-1)L.
+\]
+由平移不变性，$\PP_p(y\conn\partial\Lambda_{kL})\le a_{(k-1)L}$，所以
+\[
+ a_{kL}\le\sum_{y\in\partial S}
+ \PP_p(0\mathrel{\overset S\longleftrightarrow}y)a_{(k-1)L}
+ =q\,a_{(k-1)L}.
+\]
+归纳即得 $a_{kL}\le q^k$。
+
+\textbf{第三步：处理任意距离以及前面的常数。}若 $p=0$，所有 $a_m$（$m\ge1$）均为零，结论显然。若 $p>0$，有限集合中存在一条从原点到其内部边界的确定路径，它全开的概率为正，因此 $q>0$。同一理由说明 $p=1$ 时 $q\ge1$，故假设还保证 $p<1$。对 $n\ge2L$，有
+\[
+ a_n\le q^{\lfloor n/L\rfloor}
+ \le \exp\!\left(-\frac{-\log q}{2L}\,n\right).
+\]
+对有限多个小尺度 $1\le n<2L$，由于原点相邻的 $2d$ 条边同时关闭的概率为 $(1-p)^{2d}>0$，有
+\[
+ 0<a_n\le1-(1-p)^{2d}<1.
+\]
+于是可以取
+\[
+ c=\min\left\{\frac{-\log q}{2L},\ 
+       \min_{1\le m<2L}\frac{-\log a_m}{m}\right\}>0,
+\]
+使 $a_n\le e^{-cn}$ 对全部 $n\ge1$ 成立。这一步解释了如何把通常先得到的“常数乘指数”整理成题目要求的、前面没有常数的形式。
+
+\calnote{习题15的 ``a set $S$'' 应承接推论2.5的条件：$S$ 有限且 $0\in S$。有限性保证能选取统一的空间尺度 $L$；若不要求包含原点，则内部连接和收缩条件也失去本题所需的含义。这里对内部\emph{边界顶点}求和，没有额外的 $p$；后文对跨界边求和的量是另一个定义，不能只因两者都与阈值 $1$ 比较就把它们混同。}
+
+\subsection{本节的逻辑关系与校读结论}
+本节依次建立了“见证”“不交发生”“BK--Reimer不等式”，然后把几何路径切分转化为概率乘积估计。应用时要逐项确认：连接是否能拆成真正边不交的路径；各段路径见证的是哪个事件；该事件是否依赖有限边，或者是否已完成有限盒近似。习题12解释递增性在初等 BK 证明中的作用，习题13说明不等式可严格，习题14展示平面穿越如何给出连接概率下界，习题15则展示有限尺度的严格收缩如何传递为远距离指数衰减。
+
+确定需要修正或补全之处包括：见证定义中的条件事件记号；把内部边界理解为与外部\emph{相邻}的顶点；替代证明中把顶点 $y$ 误称为边，以及从 $y\in C$ 出发却声称路径完全处于 $C^c$ 并据此断言独立；习题12的索引范围、复制空间测度记号与不交见证对条件；习题15的集合假设。习题14第二问遗漏 ``open'' 导致两种不同读法，第三问的更强常数则在上文明确保留为未由所给论证验证的疑点。这些问题不影响 BK--Reimer 不等式、推论2.5及上述指数衰减准则本身的正确性。
+\clearpage
+\fancyhead[R]{\small 第2.4节：Margulis--Russo公式}
+\section{第2.4节：Margulis--Russo公式}
+\source{第9页第2.4节开头、第10页，至第11页习题16结束}
+本节研究一个新的问题：当每条边的开放概率 $p$ 略微增加时，一个事件的概率增加得有多快？答案是：对依赖有限多条边的递增事件，这个变化率恰好等于\textbf{关键边数的期望}。Margulis--Russo 公式由此把参数微分与构型的几何结构联系起来。
+
+下文沿原文顺序，先解释有限图上的协方差公式，再定义关键边并分析两个例子，接着逐步证明命题2.7，最后完成习题16的耦合证明。原文使用 $f$ 同时表示构型函数及其关于参数的平均；为避免混淆，本文将后者记作 $F$。
+
+\subsection{有限图、布尔函数及其平均}
+\source{第9页第2.4节开头}
+本节先设 $G=(V,E)$ 为有限图，$m=|E|$。布尔函数（Boolean function）是
+\[
+ f:\{0,1\}^{E}\longrightarrow\{0,1\}.
+\]
+任何这样的函数都是某个事件 $A$ 的示性函数 $f=\mathbf1_A$。定义
+\[
+ F(p):=\EE_p[f]=\sum_{\omega\in\{0,1\}^{E}}
+       f(\omega)p^{|\omega|}(1-p)^{m-|\omega|},
+ \qquad |\omega|:=\sum_{e\in E}\omega_e.
+\]
+这里 $|\omega|$ 是开放边的条数，$p^{|\omega|}(1-p)^{m-|\omega|}$ 是该完整构型的概率。当 $f=\mathbf1_A$ 时，$F(p)=\PP_p(A)$。\textbf{函数 $f$ 固定，变化的是测度的参数 $p$}；并不是对离散输入 $\omega$ 求导。
+
+因为构型总数只有 $2^m$，$F$ 是次数不超过 $m$ 的多项式，所以可以逐项求导，也不涉及无穷和与微分交换的问题。若底层图无限，但 $A$ 只依赖有限边集 $E_0$，则只需在 $E_0$ 上作同样的计算；“有限图”可相应替换为“函数只依赖有限多条边”。
+
+\subsection{命题2.6：概率导数的协方差表达式}
+\source{第10页命题2.6}
+在参数 $p$ 的乘积测度下，随机变量 $X,Y$ 的协方差（covariance）定义为
+\[
+ \operatorname{Cov}_p(X,Y)
+ :=\EE_p[XY]-\EE_p[X]\EE_p[Y]
+ =\EE_p[(X-\EE_p[X])(Y-\EE_p[Y])].
+\]
+因为 $\EE_p[\omega_e]=p$，有
+\[
+ \operatorname{Cov}_p(f,\omega_e)
+ =\EE_p[f\omega_e]-p\EE_p[f]
+ =\EE_p[f(\omega)(\omega_e-p)].
+\]
+这个量衡量边 $e$ 开放与函数取值较大之间的关联；它不是 $\PP_p(A\cap\{\omega_e=1\})$ 本身，还要减去两个边缘概率的乘积。
+
+命题2.6在 $0<p<1$ 时给出
+\[
+ \boxed{F'(p)=\frac1{p(1-p)}
+          \sum_{e\in E}\operatorname{Cov}_p(f,\omega_e).}
+\]
+此时\textbf{不要求 $f$ 递增}。若 $f$ 递增，则由哈里斯不等式，各项协方差非负，符合 $F'(p)\ge0$ 的直觉；非递增函数则可以有正负贡献。
+
+\textbf{逐项展开原文式(2.2)。}对 $0<p<1$，
+\begin{align*}
+ F'(p)
+ &=\sum_{\omega}f(\omega)p^{|\omega|}(1-p)^{m-|\omega|}
+       \left(\frac{|\omega|}{p}-\frac{m-|\omega|}{1-p}\right)\\
+ &=\frac1p\EE_p[f|\omega|]
+       -\frac1{1-p}\EE_p[f(m-|\omega|)]\\
+ &=\frac1{p(1-p)}\EE_p[f(|\omega|-mp)]\\
+ &=\frac1{p(1-p)}\sum_{e\in E}\EE_p[f(\omega)(\omega_e-p)]\\
+ &=\frac1{p(1-p)}\sum_{e\in E}\operatorname{Cov}_p(f,\omega_e).
+\end{align*}
+第三行只用了通分：$(1-p)|\omega|-p(m-|\omega|)=|\omega|-mp$；第四行则用 $|\omega|-mp=\sum_e(\omega_e-p)$。这补全了原文从有限和微分到协方差的所有代数步骤。
+
+\calnote{命题2.6原文写 ``For any $p\in[0,1]$''，但展示式含 $1/[p(1-p)]$，在 $p=0,1$ 处没有直接定义。应改为 $p\in(0,1)$，或明确约定右端在端点取连续延拓。多项式 $F$ 的导数在端点存在，不等于含分母的原式可以直接代入端点。原文省略的协方差下标也应理解为取自 $\PP_p$。}
+
+\subsection{关键边：固定其他边，比较强制开放与强制关闭}
+\source{第10页命题2.6之后的定义}
+固定构型 $\omega$ 和边 $e$。定义两个修改构型
+\[
+ \omega^{(e)}_a=
+ \begin{cases}1,&a=e,\\\omega_a,&a\ne e,\end{cases}
+ \qquad
+ \omega_{(e),a}=
+ \begin{cases}0,&a=e,\\\omega_a,&a\ne e.\end{cases}
+\]
+上标表示\textbf{强制开放}，下标表示\textbf{强制关闭}；二者都不是不加区分地“翻转”原来的状态。例如 $\omega_e=1$ 时，$\omega^{(e)}=\omega$。
+
+对于递增事件 $A$，定义
+\[
+ \boxed{\operatorname{Piv}_e(A)
+ =\{\omega:\omega^{(e)}\in A,\ \omega_{(e)}\notin A\}.}
+\]
+如果 $\omega\in\operatorname{Piv}_e(A)$，就称 $e$ 在构型 $\omega$ 下是 $A$ 的\textbf{关键边}（pivotal edge）。其意思是：其他边已经固定，最后只剩 $e$ 的开闭可以决定 $A$ 是否成立。它不是说 $e$ 在每个构型中都重要，也不是说 $e$ 必须当前开放。
+
+对递增事件，把其他边固定后，只有以下三种情形：
+\[
+ \begin{array}{c|c|c}
+ \mathbf1_A(\omega_{(e)})&\mathbf1_A(\omega^{(e)})&\text{含义}\\\hline
+ 0&0&\text{怎样设置 }e\text{ 都不发生}\\
+ 0&1& e\text{ 是关键边}\\
+ 1&1&\text{怎样设置 }e\text{ 都发生}
+ \end{array}
+\]
+递增性排除了 $(1,0)$。因此关键边既可能是“打开它便成功”的关闭边，也可能是“关闭它便失败”的开放边。特别地，\textbf{即使 $A$ 在当前构型中没有发生，也可能存在关键边}。
+
+\textbf{为什么关键性不依赖 $\omega_e$？}判断关键性时，分别把 $e$ 强制设为 $1$ 和 $0$，原先的 $\omega_e$ 已经被覆盖。形式上，
+\[
+ (\omega^{(e)})^{(e)}=(\omega_{(e)})^{(e)}=\omega^{(e)},\qquad
+ (\omega^{(e)})_{(e)}=(\omega_{(e)})_{(e)}=\omega_{(e)}.
+\]
+因此
+\[
+ \omega\in\operatorname{Piv}_e(A)
+ \iff\omega^{(e)}\in\operatorname{Piv}_e(A)
+ \iff\omega_{(e)}\in\operatorname{Piv}_e(A).
+\]
+也就是说，关键性是其他边状态的函数。在伯努利乘积测度下，这进一步给出
+\[
+ \operatorname{Piv}_e(A)\text{ 与 }\omega_e\text{ 独立},\qquad
+ \PP_p(\operatorname{Piv}_e(A)\cap\{\omega_e=1\})
+ =p\PP_p(\operatorname{Piv}_e(A)).
+\]
+前一个“不依赖”的结论是确定性的，后一个“独立”的结论还使用了乘积测度。\textbf{这并不意味着不同边的关键性事件彼此独立}，它们往往受到同一批边的影响。
+
+\subsection{第一个例子：事件就是某条边开放}
+\source{第10页第一个 Example}
+令 $A=\{\omega_e=1\}$。对这条边 $e$，无论其他边如何，强制开放都会使 $A$ 成立，强制关闭都会使 $A$ 不成立，所以
+\[
+ \operatorname{Piv}_e(A)=\Omega.
+\]
+对另一条边 $a\ne e$，改变它对 $A$ 完全无影响，所以 $\operatorname{Piv}_a(A)=\varnothing$。在当前 $\omega_e=0$ 时，$A$ 不发生，但 $e$ 依然关键。稍后的公式在这个例子中就是
+\[
+ \frac{d}{dp}\PP_p(A)=\frac{d}{dp}p=1
+ =\sum_{a\in E}\PP_p(\operatorname{Piv}_a(A)).
+\]
+原文在此用字母 $f$ 表示另一条边，容易与前面的函数 $f$ 混淆；这里只作换名，不是数学错误。
+
+\subsection{第二个例子：连接事件的关键边与平面对偶}
+\source{第10页第二个 Example}
+取 $A=\{0\conn\partial\Lambda_n\}$，$n\ge1$。它只依赖盒子中的有限条边，因为可以把路径截在首次到达边界的位置。对边 $e=\{u,v\}$，最稳妥的判别方式是\textbf{先在 $\omega_{(e)}$ 中检查}：
+\begin{enumerate}
+ \item 原点还没有连接到 $\partial\Lambda_n$；
+ \item 适当交换 $u,v$ 后，原点连接到 $u$，而 $v$ 连接到 $\partial\Lambda_n$。
+\end{enumerate}
+这两条与 $e$ 关键等价。充分性是打开 $e$ 后把两段路径接起来；必要性是 $\omega^{(e)}$ 中每条从原点到边界的开放路径都必须经过 $e$，否则关闭 $e$ 后连接仍成立。取一条自避路径，在 $e$ 处切开，便得到两侧的连接。
+
+这里必须同时检查第一条：仅知道两端点分别连接到原点和目标，并不能排除还有另一条绕开 $e$ 的开放路径。关键边需要的是\textbf{不可替代性}，不是仅仅出现在某条开放路径上。判别在 $\omega_{(e)}$ 中进行，也保证两侧的连接没有偷偷借用待检查的边 $e$。
+
+在二维方格中，可以用对偶图看见这种不可替代性。每条原图边 $e$ 对应一条横穿它的对偶边 $e^*$，对偶开放意味着对应的原图边关闭。在 $\omega_{(e)}$ 中，原点不能连接到盒边界，因此被一个由对偶开放边组成的回路与边界隔开。对于关键边，可以选择这样的分隔回路经过 $e^*$：若某个分隔回路不经过 $e^*$，打开 $e$ 后它仍会阻挡原点，违背关键性。删去回路中的 $e^*$ 后，剩下一条连接 $e^*$ 两端点的对偶开放路径；它不使用 $e^*$，因此不会随 $\omega_e$ 改变。
+
+于是原文的几何图像是：一方面有从 $e$ 两端分别通向原点和盒边界的原图开放连接，另一方面有一条\textbf{补上 $e^*$ 才围住原点的对偶路径}，阻止开放连接绕过 $e$。当 $e$ 关闭时，完整的对偶回路开放，连接被阻断；当 $e$ 开放时，$e^*$ 关闭，对偶屏障在此断开。这个平面对偶描述将在第4节正式建立，本节公式本身不依赖平面性。
+
+\calnote{原文 ``a circuit (minus $e^*$) which is open in $\omega^*$'' 应理解为“回路去掉 $e^*$ 后的部分对偶开放”，不是完整回路在任意当前构型中都对偶开放；否则会错误地排除开放的关键边。原文对端点连接的描述还需结合分隔条件阅读，不能只保留端点连接就当成完整判据。本文用 $\omega_{(e)}$ 给出的两条条件是不依赖这些措辞的严格判别。}
+
+\subsection{命题2.7：导数等于关键边数的期望}
+\source{第10页命题2.7及其解释}
+令 $A$ 为依赖有限多条边的递增事件，$F(p)=\PP_p(A)$。Margulis--Russo 公式为
+\[
+ \boxed{F'(p)=\sum_{e\in E}\PP_p(\operatorname{Piv}_e(A)).}
+\]
+若底层图无限，这里实际上只需对 $A$ 依赖的有限边集求和，其他边不可能关键。记构型中的关键边数为
+\[
+ N_A(\omega):=\sum_{e\in E}\mathbf1_{\operatorname{Piv}_e(A)}(\omega).
+\]
+由期望的线性性，公式等价于 $F'(p)=\EE_p[N_A]$。这一步不需要各关键性事件独立。原文的 ``pivotal points'' 在键渗流语境中指这里的关键边，不应误解为突然换成对顶点求和。
+
+直观上，当 $p$ 增加一个小量时，只有原本关键的坐标在适当时刻打开，才会使事件从不发生变为发生。关键边越多，事件对参数的微小扰动越敏感。右端统计\textbf{所有关键边}，不能只统计当前开放的关键边，否则会多出一个因子 $p$。
+
+与命题2.6不同，本式没有除以 $p(1-p)$，所以可以延拓到 $p=0,1$。严格地说，在闭区间上谈端点导数，可取区间内的单侧导数；也可把 $F$ 看成一个实多项式，使用其通常导数。这两种解释给出相同值。
+
+\subsection{按讲义顺序逐步证明命题2.7}
+\textbf{第一步：把非关键构型的协方差贡献消去。}固定边 $e$，简写 $P_e=\operatorname{Piv}_e(A)$，取 $f=\mathbf1_A$。在 $P_e^c$ 上，由递增性，前述取值对只能是 $(0,0)$ 或 $(1,1)$，所以 $f$ 不随 $\omega_e$ 改变。又因为 $P_e$ 本身不依赖 $\omega_e$，整个函数 $f\mathbf1_{P_e^c}$ 只依赖其他边。因此
+\[
+ \EE_p[f(\omega)(\omega_e-p)\mathbf1_{P_e^c}]
+ =\EE_p[f\mathbf1_{P_e^c}]\,\EE_p[\omega_e-p]=0.
+\]
+不能只说“$f$ 与 $\omega_e$ 独立”：$f$ 一般不独立；真正独立的是\textbf{乘上非关键事件示性函数后的整个随机变量}。
+
+\textbf{第二步：在关键事件上，$f$ 就等于边状态。}由定义，
+\[
+ \omega\in P_e\quad\Longrightarrow\quad f(\omega)=\omega_e.
+\]
+结合第一步，并使用 $\omega_e\in\{0,1\}$，得到
+\begin{align*}
+ \EE_p[f(\omega)(\omega_e-p)]
+ &=\EE_p[f(\omega)(\omega_e-p)\mathbf1_{P_e}]\\
+ &=\EE_p[\omega_e(\omega_e-p)\mathbf1_{P_e}]\\
+ &=(1-p)\PP_p(P_e\cap\{\omega_e=1\}).
+\end{align*}
+最后一行可以逐个状态检查：$\omega_e=0$ 时乘积为 $0$；$\omega_e=1$ 时乘积为 $1-p$。
+
+\textbf{第三步：使用关键性与本边状态的独立性。}由于 $P_e$ 仅依赖其他边，
+\[
+ \operatorname{Cov}_p(f,\omega_e)
+ =\EE_p[f(\omega)(\omega_e-p)]
+ =p(1-p)\PP_p(P_e).
+\]
+将它代回命题2.6，在 $0<p<1$ 时消去因子 $p(1-p)$，即得
+\[
+ F'(p)=\sum_{e\in E}\PP_p(P_e).
+\]
+
+\textbf{第四步：补足端点。}由于 $E$ 有限，$F'(p)$ 和每个 $\PP_p(P_e)$ 都是 $p$ 的多项式，特别地在 $[0,1]$ 连续。令 $p\downarrow0$ 或 $p\uparrow1$，等式继续成立。这才是从命题2.6推出命题2.7端点结论的理由，而不是在 $0/0$ 中直接约分。
+
+\calnote{证明中 ``$f(\omega)=0$ is $\omega_e=0$'' 的 ``is'' 应为 ``if''。原文没有写出从 $(0,1)$ 延伸到端点的连续性步骤，上文已补全。命题2.7展示式中的 $f'(p)$ 应理解为 $\frac{d}{dp}\PP_p(A)$；按本节区分后的记号即 $F'(p)$。}
+
+\subsection{补充核对：条件期望与不含分母的版本}
+这段是对前两条命题的补充理解。固定除 $e$ 外的构型 $\eta$，记
+\[
+ a(\eta)=f(\eta,e=1),\qquad b(\eta)=f(\eta,e=0).
+\]
+对 $e$ 的伯努利状态取条件期望，直接算出
+\[
+ \EE_p[f(\omega)(\omega_e-p)\mid\omega_{E\setminus\{e\}}=\eta]
+ =p(1-p)\bigl(a(\eta)-b(\eta)\bigr).
+\]
+所以命题2.6还可写成
+\[
+ F'(p)=\sum_{e\in E}\EE_p[f(\omega^{(e)})-f(\omega_{(e)})].
+\]
+这个表达式没有奇异分母。对递增布尔函数，差值恰好是 $\mathbf1_{\operatorname{Piv}_e(A)}$，便再次得到 Russo 公式。对一般非单调事件，差值还可能为 $-1$，因此应计入负向变化，不能照搬“导数等于关键边概率之和”的正项版本。例如 $A=\{\omega_e=0\}$ 的概率导数是 $-1$。
+
+\textbf{两个简单核对。}若 $A$ 要求 $m$ 条指定边全部开放，则 $F(p)=p^m$；某条边关键当且仅当其余 $m-1$ 条边全开，所以右端为 $mp^{m-1}$。若 $A$ 要求这 $m$ 条边至少一条开放，则 $F(p)=1-(1-p)^m$；某条边关键当且仅当其他边全关，所以右端为 $m(1-p)^{m-1}$。两个例子也说明关键边的概率依赖于整个事件结构。
+
+\subsection{习题16：通过单调耦合证明Russo公式}
+\source{第11页习题16}
+沿用第2.1节的耦合。对有限边集中的每条边取相互独立的 $U_e\sim\operatorname{Unif}[0,1]$，定义
+\[
+ \omega_e(t)=\mathbf1_{\{U_e\le t\}},\qquad 0\le t\le1.
+\]
+记这些均匀随机变量所在空间的概率为 $\mathbb Q$，以区分构型上的 $\PP_t$。固定 $0\le p<1$，取 $0<\varepsilon<1-p$。由于 $A$ 递增，
+\[
+ F(p+\varepsilon)-F(p)
+ =\mathbb Q\bigl(\omega(p)\notin A,\ \omega(p+\varepsilon)\in A\bigr).
+\]
+从 $p$ 到 $p+\varepsilon$，只有满足 $p<U_e\le p+\varepsilon$ 的边会由关闭变开放。
+
+\textbf{第一步：同时翻转两条以上边的概率是二阶小量。}令
+\[
+ K=\#\{e:p<U_e\le p+\varepsilon\}.
+\]
+对任意两条不同边，它们都在该区间翻转的概率是 $\varepsilon^2$，所以并集界给出
+\[
+ \mathbb Q(K\ge2)\le\binom m2\varepsilon^2.
+\]
+由于 $m$ 固定，该项除以 $\varepsilon$ 后趋于零。这是本证明需要有限边数的关键位置。
+
+\textbf{第二步：恰好一条边翻转时，事件改变当且仅当该边关键。}设唯一翻转的是 $e$。其他边在两个参数处状态相同，因此两个构型分别是该共同背景下的 $\omega_{(e)}$ 与 $\omega^{(e)}$。于是 $A$ 从不发生变为发生，当且仅当这个背景使 $e$ 关键。
+
+为避免把“关键性”和“其他边不翻转”误当成独立事件，我们直接写出概率。对 $\eta\in\{0,1\}^{E\setminus\{e\}}$，令
+\[
+ h_e(\eta)=\mathbf1_{\{f(\eta,e=1)=1,\ f(\eta,e=0)=0\}},
+ \qquad |\eta|=\sum_{a\ne e}\eta_a.
+\]
+若其他边的共同状态是 $\eta$，则开放的边要求 $U_a\le p$，概率因子为 $p$；关闭且不翻转的边要求 $U_a>p+\varepsilon$，概率因子为 $1-p-\varepsilon$。边 $e$ 翻转的概率因子是 $\varepsilon$。因此
+\begin{align*}
+ &\mathbb Q(A\text{ 改变，且唯一翻转边为 }e)\\
+ &\qquad=\varepsilon\sum_{\eta}h_e(\eta)
+           p^{|\eta|}(1-p-\varepsilon)^{m-1-|\eta|}.
+\end{align*}
+右边的有限和在 $\varepsilon\downarrow0$ 时趋于
+\[
+ \sum_{\eta}h_e(\eta)p^{|\eta|}(1-p)^{m-1-|\eta|}
+ =\PP_p(\operatorname{Piv}_e(A)).
+\]
+这也解释了为什么不能在有限 $\varepsilon$ 时直接写成
+$\varepsilon\PP_p(\operatorname{Piv}_e(A))$ 的精确等号；“其他边不翻转”改变了概率权重，但只影响高阶项。
+
+\textbf{第三步：求和并取差商极限。}令 $R_\varepsilon$ 为 $K\ge2$ 且事件改变的概率，则
+\[
+ 0\le R_\varepsilon\le\binom m2\varepsilon^2.
+\]
+按唯一翻转边分解得到
+\[
+ \frac{F(p+\varepsilon)-F(p)}{\varepsilon}
+ =\sum_{e\in E}\sum_{\eta}h_e(\eta)
+      p^{|\eta|}(1-p-\varepsilon)^{m-1-|\eta|}
+   +\frac{R_\varepsilon}{\varepsilon}.
+\]
+令 $\varepsilon\downarrow0$，有限求和可逐项取极限，余项趋于零，于是
+\[
+ F'(p)=\sum_{e\in E}\PP_p(\operatorname{Piv}_e(A)).
+\]
+这里在 $p=0$ 得到右导数，在 $0<p<1$ 得到通常导数；$p=1$ 再由多项式连续性补足。若事件不依赖任何边，则它恒真或恒假，两边均为零，可单独处理。
+
+\Needspace{10\baselineskip}
+\subsection{本节校读与后续使用时的条件}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.73\textwidth}@{}}
+\toprule
+原文位置 & 修正或需要补充的解释\\
+\midrule
+\endhead
+第9页开头的记号 & $f$ 同时表示构型函数与平均函数；本文用 $F(p)=\EE_p[f]$ 区分。这是记号澄清，不是结论错误。\\
+第10页命题2.6 & 含 $1/[p(1-p)]$ 的式子直接成立的范围应为 $0<p<1$；端点必须另作连续延拓解释。\\
+第10页对偶例子 & 对偶开放的是回路去掉 $e^*$ 后的部分；完整回路仅在强制关闭 $e$ 后开放。端点连接本身不足以保证关键性。\\
+第10页命题2.7 & $f'(p)$ 指事件概率的导数；``pivotal points'' 在本模型中应理解为关键边。\\
+第10页证明 & ``$f(\omega)=0$ is $\omega_e=0$'' 中 ``is'' 应改为 ``if''；端点结论还需补充连续性。\\
+第11页习题16 & 需要控制多边翻转的 $O(\varepsilon^2)$ 余项，不能仅凭“每条边有概率 $\varepsilon$ 翻转”就把各项精确相加。\\
+\bottomrule
+\end{longtable}
+后续应用时，先确认事件是否递增，以及是否只依赖有限多条边。有限盒中的连通事件满足这些条件；直接涉及连到无穷远的事件则不在命题2.6、2.7已经证明的范围内。即便有限盒概率 $F_n(p)$ 收敛到某个无限体积极限，也不能仅由此就断言 $F_n'(p)$ 收敛到极限函数的导数。通常应先在有限盒上使用公式，再结合具体证明所需的积分、估计或额外收敛论证取极限。
+\clearpage
+\fancyhead[R]{\small 第2.5节：平移不变性与遍历性}
+\section{第2.5节：平移不变性与遍历性}
+\source{第11页第2.5节开头至习题17结束}
+本节从局部边状态转向整个无限格点图的性质：如果一个事件不因整体平移而改变，那么在伯努利渗流中，它的概率只能是 $0$ 或 $1$。这就是本节所说的\textbf{遍历性}（ergodicity）。它将用于说明无限簇的存在性，以及下一节对无限簇数目的分析。
+
+需要始终区分三个概念：事件在平移下不变，测度在平移下不变，以及测度具有遍历性。它们分别涉及事件本身、所有事件的概率，以及不变事件的零一性质，并不是同一句话。
+
+\subsection{平移怎样作用在格点、构型和事件上}
+\source{第11页第一段}
+固定 $x\in\ZZ^d$。格点平移把顶点 $v$ 送到 $v+x$，把边 $e=\{u,v\}$ 送到
+\[
+ e+x=\{u+x,v+x\}.
+\]
+它诱导构型空间上的映射 $\tau_x$，约定
+\[
+ (\tau_x\omega)_e=\omega_{e-x}.
+\]
+也就是说，原来位于 $e-x$ 的状态移动到 $e$。对事件 $A\subset\Omega$，原文定义
+\[
+ \tau_x A=\{\omega:\tau_x^{-1}\omega\in A\}
+ =\{\tau_x\eta:\eta\in A\},\qquad \tau_x^{-1}=\tau_{-x}.
+\]
+写逆映射是为了表达事件的像集：先把观察到的构型移回去，再检查它是否属于原事件。
+
+例如，若 $A=\{\omega_e=1\}$，则 $\tau_xA=\{\omega_{e+x}=1\}$；若 $A=\{0\conn\infty\}$，则
+\[
+ \tau_xA=\{x\conn\infty\}.
+\]
+这两个事件可以等概率，却通常不是同一个集合。这一点是理解后文零一结论适用范围的关键。
+
+\subsection{三个定义：不变事件、不变测度与遍历性}
+\source{第11页第一段的三个定义}
+\textbf{平移不变事件（translation-invariant event）。}事件 $A$ 满足
+\[
+ \tau_xA=A\qquad\text{对所有 }x\in\ZZ^d.
+\]
+这是集合相等，表示把整幅构型平移后，事件的真假不改变。它通常描述没有指定空间位置的全局性质。
+
+\textbf{平移不变测度（translation-invariant measure）。}概率测度 $\mu$ 满足
+\[
+ \mu(\tau_xA)=\mu(A)
+ \qquad\text{对所有可测事件 }A\text{ 和所有 }x\in\ZZ^d.
+\]
+这里要求的是概率相等，而不是事件相等。它表达空间的统计均匀性：同一个观测方式移到别处，分布不变。
+
+\textbf{遍历性（ergodicity）。}在本节的平移作用下，平移不变测度 $\mu$ 称为遍历的，如果每个平移不变事件都满足
+\[
+ \mu(A)\in\{0,1\}.
+\]
+原文将这一零一性质作为遍历性的定义。更一般的定义允许事件在零测集意义下不变；这里先按讲义使用精确不变性，以下证明对“模零不变”的情形也同样成立。
+
+\textbf{平移不变性本身并不推出遍历性。}例如，令 $\mathbf0$ 为全闭构型、$\mathbf1$ 为全开构型，取混合测度
+\[
+ \mu=\tfrac12\delta_{\mathbf0}+\tfrac12\delta_{\mathbf1}.
+\]
+两个构型各自都不因平移而改变，因此 $\mu$ 平移不变。但“所有边都开放”也是平移不变事件，其概率为 $1/2$，所以这个测度不遍历。伯努利乘积测度的遍历性需要证明，不能仅凭“各处参数一样”就断言。
+
+\subsection{原文列举的平移不变事件}
+\source{第11页 Examples}
+原文举出三个例子：存在无穷多条边、存在无限连通分支、存在 $k$ 个无限连通分支。应结合开放子图理解这些表述。
+
+第一个有随机内容的读法是“存在无穷多条\textbf{开放边}”：
+\[
+ \#\{e\in E:\omega_e=1\}=\infty.
+\]
+若只说底层格点图存在无穷多条边，则对 $\ZZ^d$ 本来就恒真。后两个例子可记作
+\[
+ I=\{\text{存在无限开放簇}\},\qquad
+ \{N_\infty=k\},
+\]
+其中 $N_\infty$ 是无限开放簇的个数，取值于 $\{0,1,2,\ldots,\infty\}$。整体平移会把簇一一对应到平移后的簇，保持每个簇是否无限以及簇的总数，所以这些事件平移不变。
+
+这里的“存在”没有指定起点。相反，$\{0\conn\infty\}$ 固定了原点，不是平移不变事件，不能用遍历性直接得出其概率为 $0$ 或 $1$。实际上，$0<p<1$ 时
+\[
+ \theta(p)=\PP_p(0\conn\infty)
+ \le1-(1-p)^{2d}<1,
+\]
+因为原点的 $2d$ 条邻边可能全闭。超临界时 $\theta(p)>0$，因而可以严格位于 $0$ 与 $1$ 之间。
+
+\calnote{第一个例子的 ``infinitely many edges'' 若指底层边集，只是一个恒真例子；若意在描述随机构型，应补成 ``infinitely many open edges''。原文 ``of $k$ infinite connected components'' 通常在后文用作“恰有 $k$ 个”；若解释为“至少 $k$ 个”，也仍平移不变，但事件含义不同。}
+
+\subsection{引理2.8的第一部分：伯努利测度平移不变}
+\source{第11页引理2.8及证明第一段}
+引理断言，对任意 $p\in[0,1]$，$\PP_p$ 都平移不变且遍历。先证明平移不变性。
+
+对有限边集 $F\subset E$ 及指定状态 $\eta\in\{0,1\}^F$，考虑基本柱事件
+\[
+ B=\{\omega:\omega_e=\eta_e\text{ 对所有 }e\in F\}.
+\]
+平移后的事件要求 $F+x$ 中对应的边具有相同状态。由于所有边独立且开放参数均为 $p$，
+\[
+ \PP_p(B)=p^{\sum_{e\in F}\eta_e}(1-p)^{|F|-\sum_{e\in F}\eta_e}
+ =\PP_p(\tau_xB).
+\]
+一般有限边事件是这样的基本事件的有限不交并，因此也保持概率。
+
+为什么能推广到所有可测事件？固定 $x$，令 $\nu_x(A)=\PP_p(\tau_xA)$。这是一个概率测度；刚才证明了 $\nu_x$ 与 $\PP_p$ 在基本柱事件上相等。柱事件构成生成乘积 $\sigma$ 代数的 $\pi$ 系统，因此由测度唯一性（或 $\pi$--$\lambda$ 定理），两测度在整个 $\mathcal F$ 上相等。于是
+\[
+ \PP_p(\tau_xA)=\PP_p(A)\qquad(A\in\mathcal F).
+\]
+
+\calnote{原文证明开头把 $A$ 限定为 ``an increasing event''，这里并不需要递增性。可以直接改成“任意依赖有限边的事件”，再使用上述测度唯一性。原文 ``span the $\sigma$-algebra'' 应理解为“生成 $\sigma$ 代数”，不能理解为每个事件都是柱事件的有限并。原文又用 $E$ 表示一个有限支撑集，易与整个格点边集混淆；本文用 $F$ 区分。}
+
+\subsection{遍历性证明的准备：用有限边事件近似任意事件}
+\source{第11页证明中引用习题10的步骤}
+现在固定平移不变事件 $A$。对任意 $\varepsilon>0$，可以找到仅依赖有限边的事件 $B$，使
+\[
+ \PP_p(A\mathbin{\triangle}B)\le\varepsilon,
+ \qquad A\mathbin{\triangle}B=(A\setminus B)\cup(B\setminus A).
+\]
+对称差就是两事件给出不同判断的构型集合。因此这是“以很高概率判断一致”，并不要求 $B\subset A$、$A\subset B$，也不要求 $B$ 平移不变或递增。
+
+这里补充一个具体构造。枚举可数边集 $E=\{e_1,e_2,\ldots\}$，令
+\[
+ \mathcal F_m=\sigma(\omega_{e_1},\ldots,\omega_{e_m}),\qquad
+ M_m=\EE_p[\mathbf1_A\mid\mathcal F_m].
+\]
+因为这些 $\sigma$ 代数递增生成 $\mathcal F$，向上条件期望收敛定理给出 $M_m\to\mathbf1_A$ 于 $L^1$。取 $B_m=\{M_m>1/2\}$。在 $A\mathbin{\triangle}B_m$ 上，$|M_m-\mathbf1_A|\ge1/2$，从而
+\[
+ \PP_p(A\mathbin{\triangle}B_m)
+ \le2\EE_p[|M_m-\mathbf1_A|]\longrightarrow0.
+\]
+选足够大的 $m$ 即得所需 $B$。因此原文的“由 $\mathcal F$ 的定义可以近似”实质上使用了柱事件的测度逼近性质；不是说一般无限事件本身只依赖有限边。
+
+\subsection{遍历性证明：把近似事件移远，得到独立副本}
+\source{第11页证明的有限支撑平移步骤}
+设 $B$ 依赖有限边集 $F$。由于 $F$ 的端点只占据有限区域，可以选择确定的平移向量 $x$ 足够远，使
+\[
+ F\cap(F+x)=\varnothing.
+\]
+例如把 $F$ 的全部端点包含在某个盒子中，再沿第一坐标方向移动超过盒子的直径即可。这里的 $x$ 只需针对所选有限支撑 $F$ 选择，与随机构型无关。
+
+$B$ 依赖 $F$ 上的坐标，$\tau_xB$ 依赖 $F+x$ 上的坐标。两组坐标不交，乘积测度给出真正的独立性；再用已证明的平移不变性，得到
+\[
+ \PP_p(B\cap\tau_xB)
+ =\PP_p(B)\PP_p(\tau_xB)=\PP_p(B)^2.
+\]
+注意不能直接说 $A$ 和 $\tau_xA$ 独立：它们是同一个事件！必须先用有限边事件 $B$ 近似，再利用相隔足够远的两组有限坐标独立。
+
+\subsection{遍历性证明：逐项解释原文的误差估计}
+\source{第11页证明最后的概率不等式链}
+原文希望证明 $\PP_p(A)\le\PP_p(A)^2$。因为任意概率 $a\in[0,1]$ 都满足 $a^2\le a$，反向不等式将迫使 $a=a^2$，即 $a\in\{0,1\}$。
+
+\textbf{第一步：用事件不变性复制 $A$。}由于 $A=\tau_xA$，
+\[
+ \PP_p(A)=\PP_p(A\cap\tau_xA).
+\]
+这一步使用事件相等，单有测度平移不变性是不够的。
+
+\textbf{第二步：把两个 $A$ 换成两个 $B$，代价至多 $2\varepsilon$。}集合包含关系
+\[
+ (A\cap\tau_xA)\setminus(B\cap\tau_xB)
+ \subset (A\mathbin{\triangle}B)
+          \cup\tau_x(A\mathbin{\triangle}B)
+\]
+说明：若某构型属于左边，那么原处或平移处至少有一次近似判断出错。由并集界和测度平移不变性，
+\begin{align*}
+ \PP_p(A\cap\tau_xA)
+ &\le\PP_p(B\cap\tau_xB)
+       +\PP_p(A\mathbin{\triangle}B)
+       +\PP_p(\tau_x(A\mathbin{\triangle}B))\\
+ &\le\PP_p(B\cap\tau_xB)+2\varepsilon\\
+ &=\PP_p(B)^2+2\varepsilon.
+\end{align*}
+
+\textbf{第三步：把 $\PP_p(B)^2$ 换回 $\PP_p(A)^2$。}由
+\[
+ |\PP_p(B)-\PP_p(A)|\le\PP_p(A\mathbin{\triangle}B)\le\varepsilon
+\]
+以及 $a,b\in[0,1]$ 时 $|b^2-a^2|=|b-a|(a+b)\le2|b-a|$，得到
+\[
+ \PP_p(B)^2\le\PP_p(A)^2+2\varepsilon.
+\]
+合并可得原文的完整估计
+\[
+ \PP_p(A)=\PP_p(A\cap\tau_xA)
+ \le\PP_p(B\cap\tau_xB)+2\varepsilon
+ =\PP_p(B)^2+2\varepsilon
+ \le\PP_p(A)^2+4\varepsilon.
+\]
+最后令 $\varepsilon\downarrow0$，得到 $\PP_p(A)\le\PP_p(A)^2$，所以 $\PP_p(A)\in\{0,1\}$。虽然 $B$ 与 $x$ 会随 $\varepsilon$ 改变，最终不等式只包含固定的 $\PP_p(A)$ 和任意小的误差，故不妨碍取极限。
+
+这个证明不需要哈里斯或 BK 不等式，也不要求 $A$ 递增；使用的是有限边逼近、平移不变性与不交坐标集的独立性。$p=0,1$ 时同样成立，此时测度集中在全闭或全开构型上，零一性也可以直接看出。
+
+\subsection{推论2.9：超临界时几乎必然存在无限簇}
+\source{第11页推论2.9}
+设
+\[
+ I=\{\exists\text{ 无限开放簇}\}
+ =\bigcup_{v\in\ZZ^d}\{v\conn\infty\}.
+\]
+这是可测的平移不变事件。对于 $p>p_c$，由临界参数的定义及单调性，$\theta(p)=\PP_p(0\conn\infty)>0$。由于 $\{0\conn\infty\}\subset I$，
+\[
+ \PP_p(I)\ge\theta(p)>0.
+\]
+引理2.8又告诉我们 $\PP_p(I)$ 只能取 $0$ 或 $1$，因此
+\[
+ \boxed{p>p_c\quad\Longrightarrow\quad
+        \PP_p(\exists\text{ 无限开放簇})=1.}
+\]
+这里“几乎必然”（almost surely）表示概率为 $1$，不是每个构型都满足。它既不意味着原点几乎必然属于无限簇，也不意味着无限簇已经被证明唯一；唯一性是下一节的定理3.1。
+
+补充对照：若 $\theta(p)=0$，平移不变性使每个 $v$ 的无限连接概率都为零；由 $\ZZ^d$ 可数，
+\[
+ \PP_p(I)\le\sum_{v\in\ZZ^d}\PP_p(v\conn\infty)=0.
+\]
+所以 $\theta(p)=0$ 等价于几乎必然不存在无限簇。本节并未判定一般格点在 $p=p_c$ 时 $\theta(p_c)$ 的取值，不能把超临界推论直接扩大到 $p\ge p_c$。
+
+\subsection{与Kolmogorov零一律的关系}
+\source{第11页推论2.9之后的说明}
+原文说，无限簇存在性也可用 Kolmogorov 零一律（Kolmogorov's zero--one law）证明，因为 $I$ 属于尾 $\sigma$ 代数（tail $\sigma$-algebra；原文称 asymptotic $\sigma$-algebra）。对边的枚举，尾 $\sigma$ 代数为
+\[
+ \mathcal T=\bigcap_{m\ge1}\sigma(\omega_{e_{m+1}},\omega_{e_{m+2}},\ldots).
+\]
+它由不需要任何给定有限批坐标就能判断的事件组成。独立坐标的尾事件具有零一概率。
+
+\textbf{为什么无限簇的存在性是尾事件？}固定任意有限边集 $F$，把其中所有边删除。原构型存在无限簇，当且仅当删边后的图仍存在无限簇。一个方向显然：删边不能创造无限连接。另一个方向是：从一个无限连通图删除 $r$ 条边，至多把它分成 $r+1$ 个连通分支；有限多个有限集合的并不能无限，因此至少一个分支仍无限。于是 $I$ 可以只用 $E\setminus F$ 上的状态来判断。
+
+取 $F=\{e_1,\ldots,e_m\}$，这个判别可明确写为
+\[
+ I=\bigcup_{v\in\ZZ^d}\bigcap_{n\ge1}
+ \{v\text{ 在删去 }F\text{ 的开放图中连接到 }v+\partial\Lambda_n\}.
+\]
+右边只依赖 $F$ 外的边，且每个连接事件可测。因此 $I\in\mathcal T$，由 Kolmogorov 零一律得 $\PP_p(I)\in\{0,1\}$，再用超临界的正概率即得推论2.9。
+
+\textbf{为什么下一节仍需要遍历性？}“恰有 $k$ 个无限簇”平移不变，却可能因改动一条边而改变：例如在 $\ZZ^2$ 上只开放两条相邻且平行的无限半直线上的边，它们构成两个无限簇；再打开连接两条半直线起点的那条边，就将它们合并成一个无限簇。因此无限簇\emph{数目}不是对任意有限改边都不变的性质，不能直接沿用刚才的尾事件论证。
+
+这个构型例子说明集合层面的区别，不主张它在 $0<p<1$ 的乘积测度下有正概率。此处要点是：平移不变性与有限改边不变性是不同条件，不能在尚未证明簇数性质时直接调用尾零一律。遍历性则直接适用于每个事件 $\{N_\infty=k\}$；因为 $N_\infty$ 的可能取值可数，必有某个确定的 $k\in\{0,1,2,\ldots,\infty\}$ 使 $N_\infty=k$ 几乎必然。排除哪些 $k$ 值，需要下一节额外的几何论证。
+
+\Needspace{8\baselineskip}
+\subsection{习题17：按字面题意给出反例}
+\source{第11页习题17}
+原文要求证明：“存在两条从 $0$ 出发、边不相交的自避开放路径”这个事件的概率为 $0$ 或 $1$。\textbf{按印刷题意，该结论不成立。}题目没有写路径必须无限，也没有写终点或长度限制。按通常非平凡路径至少包含一条边的约定，令该事件为 $D_0$，则
+\[
+ D_0=\{\text{原点至少有两条开放邻边}\}.
+\]
+必要性是两条边不交的路径不能共用第一条边；充分性是任取两条不同的开放邻边，各自就是一条长度为 $1$ 的自避开放路径。因此
+\[
+ \boxed{\PP_p(D_0)=1-(1-p)^{2d}-2dp(1-p)^{2d-1}.}
+\]
+对 $0<p<1$，这个概率严格介于 $0$ 和 $1$：指定两条邻边同时开放有正概率，而所有邻边同时关闭也有正概率。例如在 $\ZZ^2$、$p=1/2$ 时，
+\[
+ \PP_{1/2}(D_0)=1-\frac1{16}-\frac4{16}=\frac{11}{16}.
+\]
+这已经是对原文结论的明确反例，不是仅仅“当前证明还不够”。
+
+\textbf{为什么不能直接套用引理2.8？}平移后，$\tau_xD_0$ 是“从 $x$ 出发存在这两条路径”，通常与 $D_0$ 不相等。测度平移不变只给出 $\PP_p(\tau_xD_0)=\PP_p(D_0)$，并没有把固定原点的事件变成平移不变事件。类似地，改变原点周围几条边就可以改变它的真假，所以它也不是这里可直接使用 Kolmogorov 零一律的尾事件。
+
+\textbf{若猜测原文漏写了“无限”，也不能因此直接套用遍历性。}令
+\[
+ D_0^\infty=\{\text{从 }0\text{ 出发存在两条边不交的无限自避开放路径}\}.
+\]
+它仍固定原点，且对 $p<1$ 必有
+\[
+ \PP_p(D_0^\infty)\le1-(1-p)^{2d}<1.
+\]
+所以单补一个 ``infinite'' 并未修复本节零一律的适用条件，不能据此宣称已经证明题目。这里不推测作者究竟还遗漏了哪项要求。
+
+\textbf{一个与本节内容一致、可以完整证明的修改版本。}把起点改成“某个顶点”，例如定义
+\[
+ D^\infty=\{\exists v\in\ZZ^d:\text{从 }v\text{ 出发存在两条边不交的无限自避开放路径}\}.
+\]
+该事件可测：对固定 $v$，无限双路径存在等价于对每个 $n$ 都存在两条从 $v$ 到 $v+\partial\Lambda_n$ 的边不交开放路径。反向蕴含可由局部有限性和对有限路径对的对角选取证明：依次固定两条路径的每个有限前缀，便得到相容的两条无限路径。有限尺度事件只依赖有限边，再对 $n$ 作可数交、对 $v$ 作可数并即可。
+
+整体平移把顶点 $v$ 及两条路径同时平移，因而 $\tau_xD^\infty=D^\infty$。引理2.8立即给出
+\[
+ \PP_p(D^\infty)\in\{0,1\}.
+\]
+这里只证明零一性，不判定它在不同 $p$ 下究竟取哪个值。这个版本是明确提出的修改题，不应冒充对原题的证明。若仍考虑有限路径，只把原题的“从 $0$ 出发”改成“从某个顶点出发”，也得到平移不变事件；$p>0$ 时其概率正，从而由遍历性知概率为 $1$。
+
+\Needspace{10\baselineskip}
+\subsection{本节校读索引与逻辑关系}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.71\textwidth}@{}}
+\toprule
+原文位置 & 修正或补充\\
+\midrule
+\endhead
+第11页 Examples & ``infinitely many edges'' 若意指随机开放子图，应补 ``open''；否则只是底层图的恒真性质。\\
+引理2.8证明开头 & ``increasing'' 非必要条件；应直接对任意有限边事件证明平移不变性，再用测度唯一性推广。\\
+有限边逼近步骤 & $\sigma$ 代数由柱事件生成不表示事件本身是有限边事件；这里使用对称差概率的逼近。\\
+最后的不等式链 & 两次替换各产生至多 $2\varepsilon$ 的误差；原文的 $4\varepsilon$ 正确，不是笔误。\\
+推论2.9之后 & asymptotic $\sigma$-algebra 指尾 $\sigma$ 代数；“存在无限簇”与“无限簇数目”不能使用同一个有限改边论证。\\
+习题17 & 按原文有限路径的题意，概率可为 $11/16$，结论错误；固定原点也不满足平移不变性。上文给出反例及单独标明的修改版本。\\
+\bottomrule
+\end{longtable}
+本节的证明顺序是：相同的独立边分布给出测度平移不变性；有限边近似与远距离的坐标独立性给出遍历性；遍历性再把无限簇存在事件的正概率提升为概率 $1$。使用时首先检查事件是否真的在所有平移下保持不变，尤其不要把“某处存在”与“固定原点具有”混淆。
+\clearpage
+\fancyhead[R]{\small 第3.1节：无限簇的唯一性}
+\section{第3.1节：无限连通分支的唯一性}
+\source{第11页第3节及第3.1节开头，至第13页习题18结束}
+本节证明：伯努利渗流在 $\ZZ^d$ 上一旦出现无限簇，就几乎必然只有一个无限簇。讲义采用 Burton--Keane 证明，其核心矛盾是：如果无限簇有无穷多个，局部改边就能以正概率制造“三分叉点”；平移不变性使这些点的期望数量按体积增长，但确定性的树计数却把它们限制在边界大小的量级。
+
+下文沿讲义顺序展开。原文中正确但省略理由的步骤会补证，确实需要调整的几何描述和边界计数会单独指出。尤其要注意：第一处概率不等式可以加强为等号；而后面的森林论证需要避开盒边界上的三分叉点。
+
+\subsection{定理3.1及其与上一节的关系}
+\source{第11页定理3.1及历史说明}
+定理断言，在最近邻格点图 $\ZZ^d$ 上，若 $p\in[0,1]$ 满足 $\theta(p)>0$，则
+\[
+ \boxed{\PP_p(\text{存在唯一的无限开放簇})=1.}
+\]
+这里的“唯一”是整个图上只有一个无限开放连通分支，不排除存在许多有限簇，也不表示每个顶点都属于无限簇。讲义提到，唯一性最初由 Aizenman、Kesten 和 Newman 证明，此处介绍的是 Burton 和 Keane 的论证。
+
+上一节已经说明 $\theta(p)>0$ 蕴含无限簇几乎必然存在。因此本节只需证明“几乎必然至多一个”。实际上，下面会证明对每个 $p$ 都几乎必然至多一个无限簇；是否存在，再由 $\theta(p)$ 判定。
+
+$p=0$ 时没有无限开放簇，定理的正概率假设不成立；$p=1$ 时整个格点图连通，唯一性显然。$d=1$ 且 $p<1$ 时几乎必然有无穷多个关闭边，因此没有无限簇。以下主要考虑 $d\ge2$、$0<p<1$。
+
+\calnote{第12页开头的 ``in the case of wired boundary conditions'' 在这里没有相应的有限体积边界条件定义；本定理讨论的是整个 $\ZZ^d$ 上的伯努利乘积测度。下面的证明不把盒边界顶点粘成一个点，也不需要额外的 wired 边界条件。该措辞不应被理解为定理仅针对某种有限盒模型。}
+
+\subsection{证明准备：三个事件与有限改边的正概率}
+\source{第12页证明第一段}
+记 $N_\infty$ 为无限簇数目，定义
+\[
+ E_{\le1}=\{N_\infty\le1\},\qquad
+ E_{<\infty}=\{N_\infty<\infty\},\qquad
+ E_\infty=\{N_\infty=\infty\}.
+\]
+这些事件都平移不变，故其概率均为 $0$ 或 $1$。证明分成两部分：先排除有限个但多于一个，再排除无穷多个。
+
+局部改边的概率依据如下。对任意有限边集 $D$，给它指定一个开闭模式 $\xi\in\{0,1\}^D$，若其中有 $a$ 条开放、$b$ 条关闭，则在给定 $D$ 外全部状态后，
+\[
+ \PP_p(\omega_D=\xi\mid\omega_{E\setminus D})=p^a(1-p)^b
+ \ge\min\{p,1-p\}^{|D|}>0.
+\]
+这称为有限能量性质（finite-energy property）。指定模式可以根据外部构型选择：由于 $D$ 有限，只有有限多个模式，按固定顺序选择一个满足要求的模式即可保证可测性。于是，若外部事件 $H$ 上总能通过这样的改边产生事件 $J$，则
+\[
+ \PP_p(J)\ge\min\{p,1-p\}^{|D|}\PP_p(H).
+\]
+它解释了为什么“能画出一种有利的构型”必须进一步落实为“在正概率的外部背景上，只指定有限多条边”。
+
+\subsection{第一部分：排除有限个但多于一个无限簇}
+\source{第12页从 $E_{<\infty}$ 到 $E_{\le1}$ 的论证}
+因为 $E_{\le1}\subset E_{<\infty}$，而两者概率都为 $0$ 或 $1$，只须证明
+\[
+ \PP_p(E_{<\infty})>0\quad\Longrightarrow\quad\PP_p(E_{\le1})>0.
+\]
+这样，只要有限簇数情形有正概率，就必然有 $\PP_p(E_{\le1})=1$，从而有限个但多于一个的情形概率为零。
+
+令 $\Lambda_n=[-n,n]^d\cap\ZZ^d$，$E_n$ 为两端都在 $\Lambda_n$ 内的边集，定义
+\[
+ F_n=\{\text{所有无限开放簇都与 }\Lambda_n\text{ 相交}\}.
+\]
+没有无限簇时，这个事件也成立。若构型只有有限多个无限簇，从每个簇取一个顶点，足够大的盒子包含这些有限多个顶点，所以最终会发生 $F_n$。反过来，若 $F_n$ 发生，每个无限簇都占据盒内至少一个不同顶点，故无限簇数不超过 $|\Lambda_n|$。于是
+\[
+ F_n\uparrow E_{<\infty},\qquad
+ \PP_p(F_n)\longrightarrow\PP_p(E_{<\infty}).
+\]
+在右端正的情况下，可以选 $n$ 使 $\PP_p(F_n)\ge\tfrac12\PP_p(E_{<\infty})>0$。
+
+\textbf{关键核对：$F_n$ 确实不依赖 $E_n$ 内的状态。}固定所有非盒内边，包括跨出盒子的边，先把 $E_n$ 中的边全部删除。此时每个与盒子不相交的连通分支，都不可能通过重新添加盒内边获得新的连接：那些新边的两个端点全在盒内。因此，如果有一个无限分支避开盒子，无论怎样设置盒内边，它都会继续避开盒子，$F_n$ 始终失败。
+
+反之，若删边后的每个无限分支都与盒子相交，重新加入有限条盒内边不可能把有限多个有限分支合成无限分支。任何无限分支必包含原来的某个无限分支，因此仍与盒子相交，$F_n$ 始终成立。等价地，删除有限条盒内边即使把一个无限簇切开，新产生的各个部分也都接触被删边的盒内端点，不会凭空产生一个避开盒子的无限部分。
+
+所以 $F_n$ 由 $E\setminus E_n$ 上的状态决定，与“所有盒内边开放”独立。原文第一处概率估计实际上满足\textbf{精确等式}
+\[
+ \boxed{\PP_p\bigl(F_n\cap\{\omega_e=1\text{ 对所有 }e\in E_n\}\bigr)
+       =\PP_p(F_n)p^{|E_n|}.}
+\]
+讲义写成 $\ge$ 仍然正确，只是没有使用完整强度。原文 ``$F$ is independent of $E_n$'' 是略写，严谨说法是 $F_n$ 与 $\sigma(\omega_e:e\in E_n)$ 独立。
+
+在左边事件上，盒内所有顶点连通，所有无限簇又都接触盒子，所以它们实际上已经属于同一个簇。因此
+\[
+ \PP_p(E_{\le1})\ge\PP_p(F_n)p^{|E_n|}>0.
+\]
+再由遍历性得到所需结论。这一部分没有使用“$F_n$ 是递增事件”之类的判断，也无需哈里斯不等式。
+
+\Needspace{8\baselineskip}
+\subsection{第二部分的入口：大量不同无限簇进入一个盒子}
+\source{第12页式(3.1)及脚注}
+接下来反设 $\PP_p(E_\infty)>0$。对固定整数 $K$，令
+\[
+ H_{n,K}=\{\text{至少 }K\text{ 个不同的无限簇与 }\Lambda_n\text{ 相交}\}.
+\]
+在 $E_\infty$ 上，随着 $n$ 增大，盒子必然遇到任意给定数目的不同无限簇，所以可以选 $n$ 使
+\[
+ \PP_p(H_{n,K})\ge\tfrac12\PP_p(E_\infty).
+\]
+这是原文式(3.1)应使用的读法；不能把“$K$ 个”理解成“恰好 $K$ 个”。
+
+从每个与盒子相交的无限簇中，选择一条通向无穷的自避路径。局部有限性保证无限连通簇中存在这种路径。因为盒子有限，自避路径只有有限次访问盒子；取\textbf{最后一次离开盒子}的位置，即得到一个边界顶点及一条使用 $E\setminus E_n$ 的无限尾路径。来自不同原始簇的尾路径仍位于不同外部连通分支中。
+
+\textbf{原文为何可取只依赖维数的 $K=K(d)$？}若已经选出每个簇的一个不同边界代表点，贪心地选一个点并排除其 $\ell^\infty$ 距离小于 $3$ 的所有代表点，一次最多排除 $5^d$ 个格点。因此
+\[
+ K=2\cdot5^d+1
+\]
+就足以保证选出三个两两距离至少 $3$ 的代表点。这个数未必最优，但上界只来自格点的局部几何，完全不依赖构型或盒子大小。这说明 $K(d)$ 的确定性来源，而不是在看到构型后再临时选 $K$。
+
+不过，选出相隔较远的端点与在盒内画出指定形状的三条路径，是两个不同步骤。距离条件本身不能消除所有盒角问题，下面会对原文的布线步骤作严谨调整。
+
+\subsection{三分叉点及原文图3的含义}
+\source{第12页图3、局部改边步骤及式(3.2)}
+称顶点 $v$ 为\textbf{三分叉点}（trifurcation），如果在删去 $v$ 及其关联边后的开放图中，至少三个\emph{不同的无限连通分支}通过开放边与原来的 $v$ 相邻。记该事件为 $T_v$。
+
+这比“$v$ 有三条开放邻边”强得多：三条边通往的部分必须无限，而且删去 $v$ 后不能绕路相连。它也比“从 $v$ 出发存在三条边不交的无限路径”强，因为三条路径在远处仍可能属于同一个连通分支。
+
+图3的意图是：把三个不同外部无限分支通过盒内三条只在原点相交的路径连接，并关闭其他可能造成旁路的边。这样删去原点后，留下三个彼此分离的无限分支。若这种构造在固定有限边集内完成，有限能量性质就把它转化为正概率。原文式(3.2)中的因子 $[p(1-p)]^{|E_n|}$ 是一种粗下界，因为对任意指定的盒内模式，
+\[
+ p^a(1-p)^{|E_n|-a}\ge[p(1-p)]^{|E_n|}>0.
+\]
+
+\calnote{原文要求三条盒内路径各自只在终点接触 $\partial\Lambda_n$。若终点是二维盒子的角点，它的两个盒内邻点仍在盒边界上，因此这样的路径根本不存在；角点与其他终点距离很远也无济于事。故不能仅凭“三点相隔至少3”就把这项布线要求当成已证明。原文 ``large enough that three vertices ...'' 还漏了 ``there exist'' 一类谓语；``We deduce from this construction that leaves'' 中 ``leaves'' 是多余词。下面用稍大的可修改边集和盒内某个分叉点替代固定原点的布线，保留证明的核心逻辑。}
+
+\subsection{局部改边的完整修正版：先在盒中制造某个三分叉点}
+固定有限连通盒子 $B=\Lambda_n$，令
+\[
+ D=\{e:\text{$e$ 至少一个端点在 }B\}.
+\]
+与 $E_n$ 不同，$D$ \textbf{也包括跨出盒子的边}，仍然有限。给定 $D$ 外的状态，就是给定诱导图 $B^c$ 上的全部边状态。
+
+令 $H_B$ 为以下外部事件：$B^c$ 的开放图中存在至少三个不同无限分支，每个都有顶点与 $B$ 中某顶点相邻。相邻只要求底层图中有边，此时尚未要求这条跨界边开放。若原构型中至少三个不同无限簇遇到 $B$，沿上节的最后离盒路径，就能找到三个这样的不同外部分支。因此，对适当的 $n$，
+\[
+ \PP_p(H_B)\ge\tfrac12\PP_p(E_\infty)>0.
+\]
+这一构造只需选三个分支，不再需要额外的端点分离常数 $K$。
+
+在 $H_B$ 上，从三个不同外部分支中分别选 $z_1,z_2,z_3\in B^c$ 及邻接的 $v_1,v_2,v_3\in B$。允许某些 $v_i$ 相同。因为 $B$ 连通，可以在 $B$ 内连接这些 $v_i$，再加上三条跨界边 $v_iz_i$。将三个 $z_i$ 暂当作只通过相应跨界边接入的端点，在这个有限图里选一棵连接它们的树，并不断删除非 $z_i$ 的叶子。得到一棵最小连接树 $Q$，其叶子恰好是 $z_1,z_2,z_3$。
+
+有限树的度数恒等式给出
+\[
+ \sum_{v:\deg_Q(v)\ge3}(\deg_Q(v)-2)=3-2=1.
+\]
+所以 $Q$ 恰有一个度为 $3$ 的顶点 $b$，其余非叶顶点度为 $2$；且 $b\in B$。删去 $b$ 后，树分成三个部分，各包含一个 $z_i$。
+
+现在把 $Q$ 的所有边打开，把 $D\setminus Q$ 的所有边关闭，保持 $B^c$ 内状态不变。三个 $z_i$ 分属不同的外部无限分支；所有其他跨界边已关闭，不能从别处绕回盒子形成旁路。因此删去 $b$ 后，它们仍属于三个不同无限分支，$b$ 是三分叉点。
+
+令 $\delta=\min\{p,1-p\}>0$。按有限能量性质，
+\[
+ \PP_p\left(\bigcup_{b\in B}T_b\right)
+ \ge\delta^{|D|}\PP_p(H_B).
+\]
+再用并集界和平移不变性，得到
+\[
+ |B|\PP_p(T_0)\ge\PP_p\left(\bigcup_{b\in B}T_b\right)
+ \ge\tfrac12\delta^{|D|}\PP_p(E_\infty)>0.
+\]
+所以 $\PP_p(T_0)>0$。这个修正版与原文式(3.2)的具体常数不同，但给出后续矛盾所需的同一个结论；不能把两种构造的边集、常数混写。它还避免了预先指定分叉必须发生在原点的几何困难。
+
+\subsection{式(3.3)：正概率意味着体积量级的期望数}
+\source{第13页式(3.3)}
+由平移不变性，$\PP_p(T_x)=\PP_p(T_0)$。因此，任意有限顶点集 $W$ 中的三分叉点数
+\[
+ T(W)=\sum_{x\in W}\mathbf1_{T_x}
+\]
+满足
+\[
+ \EE_p[T(W)]=|W|\PP_p(T_0).
+\]
+这就是原文式(3.3)，只用期望线性性，\textbf{不需要不同顶点的三分叉事件独立}，也不需要在这里使用空间遍历定理。如果 $\PP_p(T_0)>0$，其期望数就按 $|W|$ 增长。
+
+\subsection{确定性估计：先删环，再保留连接盒边界的树}
+\source{第13页 ``let us now bound deterministically $T$'' 及两次 peelings}
+“确定性地估计”是指：固定任意构型 $\omega$，不对它取概率，就能证明一个只依赖图结构的计数不等式。之后再取期望。因此本步骤不使用独立性，也不要求构型是典型的。
+
+取外盒 $\Lambda_n$，在其内部开放图上进行以下操作。
+
+\textbf{第一轮：删去环上的冗余边。}按固定顺序检查每条开放边，若它当前属于某个环，就删去它；否则保留。删环边不会破坏连通分支内部的连通性，且最后不会剩下任何环，否则该环上被检查的第一条边当时就应被删除。因此最终得到一个生成森林：每个原有非平凡连通分支变成一棵树，顶点之间原先的连通关系保留。
+
+\textbf{第二轮：只保留边界顶点之间真正需要的树枝。}对每棵树，标记其中位于 $\partial\Lambda_n$ 的顶点。若至少有两个标记点，保留所有标记点两两之间的唯一路径之并，也就是包含全部标记点的最小子树。若只有一个标记点，可只保留该顶点；若没有标记点，可以全部舍弃。等价地，反复删除不是边界点的叶子及其关联边，直到不能继续。
+
+最终每棵有边的保留树的所有叶子都在 $\partial\Lambda_n$。这种表述避免了原文第二轮中“删去某条边后有一个不接触边界的簇”的歧义：应剪的是相关树中不含任何标记点的分支，而不是随意发现森林别处存在一个不接触边界的分支，就把当前检查的边也删掉。
+
+\textbf{这会不会删掉所有开放边？}有的构型确实会，例如盒内所有开放簇都不接触边界；这没有问题。重要的是保留所有标记点间的连接。若某个内部三分叉点的三个无限分支都必须穿出盒子，则它通向三个边界点的连接不能被剪掉。保留的不是所有开放边，而是计数论证必需的边界连接结构。
+
+\subsection{为何内部三分叉点在保留森林中仍至少三度}
+固定 $x\in\Lambda_{n-1}$，假设 $T_x$ 发生。在删去 $x$ 的完整开放图中，取三个不同的无限分支。从 $x$ 经过相应开放邻边进入每个分支，并沿无限路径前进，截在首次到达 $\partial\Lambda_n$ 的位置。得到三个不同的边界点 $a_1,a_2,a_3$，它们分别属于删去 $x$ 后的不同分支。
+
+删环操作保持盒内开放连通分支的连通性，所以生成树仍连接 $x,a_1,a_2,a_3$。而任何从不同 $a_i$ 到 $a_j$ 的开放路径都必须经过 $x$，否则它们在完整图删去 $x$ 后就会连通，违反三分叉定义。故生成树从 $x$ 通向三个 $a_i$ 的路径在 $x$ 后分属三个不同方向，$x$ 的度至少为 $3$。
+
+第二轮保留全部边界标记点之间的树路径。三个 $a_i$ 之间的路径经过 $x$，因此这些三向连接都留下来；$x$ 不会变成叶子，更不会被删除。这就严格说明了为什么修剪不会损失需要计数的三分叉点。
+
+\calnote{原文把 $T$ 定义为整个 $\Lambda_n$ 内的三分叉点数，并声称它们在盒内森林中均至少三度；边界点不一定满足此结论，因为它的某些无限分支可能直接从盒外出发。应改为计数 $\Lambda_{n-1}$ 中的三分叉点、在 $\Lambda_n$ 内构造森林；或者计数 $\Lambda_n$ 而在 $\Lambda_{n+1}$ 内构造。下面采用前一种修正。}
+
+\subsection{树的叶子计数与体积--边界矛盾}
+\source{第13页森林计数及证明结尾}
+对一棵至少有两个顶点的有限树，记叶子数为 $L$。因为边数等于顶点数减一，握手定理给出
+\[
+ \sum_v(\deg(v)-2)=-2,
+ \qquad
+ L=2+\sum_{v:\deg(v)\ge3}(\deg(v)-2).
+\]
+因此度至少 $3$ 的顶点数不超过 $L-2$，特别地不超过 $L$。对森林逐棵相加，孤立点没有三度顶点，不影响估计。
+
+所有被计数的内部三分叉点都是保留森林中的至少三度顶点，而所有叶子都是不同的盒边界顶点。因此，对\textbf{每个构型}都有
+\[
+ \boxed{T(\Lambda_{n-1})\le|\partial\Lambda_n|.}
+\]
+取期望并代入式(3.3)的相应版本，得到
+\[
+ \PP_p(T_0)\le\frac{|\partial\Lambda_n|}{|\Lambda_{n-1}|}
+ =\frac{(2n+1)^d-(2n-1)^d}{(2n-1)^d}
+ \longrightarrow0.
+\]
+分子是 $O(n^{d-1})$，分母是 $O(n^d)$。所以 $\PP_p(T_0)=0$，与从 $\PP_p(E_\infty)>0$ 推出的正概率矛盾，故 $\PP_p(E_\infty)=0$。
+
+第一部分排除了有限个但多于一个，第二部分排除了无穷多个，合起来得到 $\PP_p(N_\infty\le1)=1$。再结合假设 $\theta(p)>0$ 所保证的几乎必然存在性，完成定理3.1的证明。
+
+\subsection{习题18：可和传递图上的唯一性}
+\source{第13页习题18第一问}
+设 $G=(V,E)$ 为可数、无限、连通、局部有限且顶点传递的图。顶点传递（vertex-transitive）表示任意两顶点间都有图自同构将一个映到另一个。局部有限与传递性保证度数为某个有限常数 $\Delta$。
+
+对有限非空顶点集 $W$，定义内部顶点边界
+\[
+ \partial W=\{v\in W:\exists u\notin W,\ vu\in E\}.
+\]
+图称为\textbf{可和的}（amenable，也译可均值的），如果
+\[
+ \inf_{\substack{\varnothing\ne W\subset V\\|W|<\infty}}
+       \frac{|\partial W|}{|W|}=0.
+\]
+等价地，存在有限非空集列 $W_j$ 使边界体积比趋于零，称为 Følner 集列。若使用外部顶点边界或边边界，在有界度图上只差与 $\Delta$ 有关的常数，不改变可和性。
+
+\calnote{习题中 ``an (countable)'' 应改为 ``a (countable)''。原文下确界的集合范围应明确为有限非空顶点集；不能任意把无限子图放进该比值。还应明确图连通，这是通常渗流中传递图的标准前提；否则“全开时唯一无限簇”本身也可能失败。}
+
+\textbf{如何移植证明？}首先，独立同分布的边状态在图自同构下不变，并且对整个自同构作用遍历。有限坐标近似证明仍适用：将有限支撑的端点包在某个有限半径球内，用传递性把球心移到足够远的顶点，使原支撑与像支撑不交，再重复第2.5节的独立近似论证。
+
+其次，有限个无限簇的情形仍可用一个足够大的有限连通球同时遇到它们，再打开球内所有边将它们连起来。无穷多个无限簇的情形则可直接使用上面的三端点最小树构造：它只要求修改域有限且连通，不要求有欧氏坐标，也不要求在指定点预先画三条互不相交的路径。得到修改域中某个三分叉点的正概率后，自同构传递性使所有顶点的三分叉概率相同且为正。
+
+最后，对任意有限 $W$，在 $W$ 内作森林修剪，只计数 $W\setminus\partial W$ 中的三分叉点。因为这些点的所有邻居都在 $W$ 中，三条无限分支必须通过 $\partial W$ 离开，前面的确定性论证给出
+\[
+ T(W\setminus\partial W)\le|\partial W|.
+\]
+$W$ 不连通也无妨，逐个连通分支处理即可。令 $t$ 为共同的三分叉概率，取期望得到
+\[
+ t\bigl(|W|-|\partial W|\bigr)\le|\partial W|.
+\]
+沿 Følner 集列取极限就得到 $t=0$，与正概率构造矛盾。因此在这种图上，独立伯努利键渗流也几乎必然至多一个无限簇；若某顶点属于无限簇的概率正，则几乎必然存在唯一无限簇。
+
+\subsection{习题18：非可和图不保证唯一性，正则树是反例}
+\source{第13页习题18第二问}
+取每个顶点度数为 $r\ge3$ 的无限正则树 $\mathbb T_r$。对任意有限非空顶点集 $W$，诱导子图是森林；若它有 $c$ 个连通分支，则内部边数为 $|W|-c$，因此跨界边数为
+\[
+ |\Delta W|=r|W|-2(|W|-c)=(r-2)|W|+2c.
+\]
+又有 $|\Delta W|\le r|\partial W|$，故
+\[
+ \frac{|\partial W|}{|W|}\ge\frac{r-2}{r}>0.
+\]
+所以 $\mathbb T_r$ 非可和。它的边界和体积同阶，不能产生上面趋于零的比值。
+
+在树上，沿一条边向前探索后，每个顶点有 $r-1$ 条新的候选边，其开放后代数服从 $\operatorname{Bin}(r-1,p)$。由 Galton--Watson 分枝过程的生存准则，
+\[
+ p_c(\mathbb T_r)=\frac1{r-1}.
+\]
+当 $1/(r-1)<p<1$ 时，不仅有无限簇，而且几乎必然有无穷多个。具体地，固定一条无限自避射线 $v_0,v_1,\ldots$；对每个 $i\ge1$，取一条不在射线上的邻边 $v_iw_i$。它背后的各个前向子树两两不交。事件
+\[
+ A_i=\{v_iw_i\text{ 关闭，且 }w_i
+       \text{ 在该前向子树内连接到无穷}\}
+\]
+使用两两不交的边集，故相互独立，且概率均为 $(1-p)s>0$，其中 $s$ 为超临界后代分枝过程的生存概率。由独立事件的 Borel--Cantelli 引理，几乎必然有无穷多个 $A_i$ 发生。每个这样的无限簇都被关闭的连接边与射线隔开；树上没有其他旁路，所以这些无限簇两两不同。
+
+因此，非可和传递图上\textbf{并不总有唯一性}。这不等于说每个非可和图在每个参数都不唯一；例如正则树在 $p=1$ 时仍是唯一无限簇。习题需要的是反例及失败原因，而不是把可和性错误地解释为每种唯一性现象的必要条件。
+
+\Needspace{10\baselineskip}
+\subsection{本节校读索引与证明主线}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+原文位置 & 判断及修正\\
+\midrule
+\endhead
+第12页第一处概率估计 & $F_n$ 确实只依赖盒内边以外的状态；展示的 $\ge$ 正确，且可以加强为等号。必须补出有限改边不改变 $F_n$ 的理由。\\
+第12页式(3.1) & “$K$ 个簇”应读成“至少 $K$ 个不同无限簇”；$K(d)$ 的分离选择来自确定性的格点球体积上界。\\
+图3及盒内布线 & 终点相距足够远并不自动保证路径只在终点接触盒边界，角点即有障碍。本文改用包含跨界边的有限修改域及三端点最小树。\\
+第12页式(3.2) & 原式常数属于原构造；修正版给出不同常数但足以推出三分叉概率正。``that leaves'' 中 ``leaves'' 多余。\\
+第13页第二轮修剪 & 应明确保留边界标记点间的最小子树；孤立点与无边界分支需单独处理，不能含糊地任意删除不相关分支。\\
+第13页计数结论 & 应只计数外盒严格内部的三分叉点，或扩大森林所在的盒子；边界上的三分叉点未必在盒内森林中三度。\\
+第13页习题18 & 可和性下确界须限定有限非空集，图按通常约定须连通；正则树给出非可和图上不唯一的反例。\\
+\bottomrule
+\end{longtable}
+证明的依赖关系是：遍历性处理无限簇数目的零一性质；有限能量保证局部改边产生正概率；不同外部无限分支保证改边后是真正的三分叉；森林计数把内部三分叉数控制在边界大小之内；最后利用边界体积比趋于零完成矛盾。每一步有不同的作用，不能用“独立性”或“平移不变性”笼统替代所有论证。
+\clearpage
+\fancyhead[R]{\small 第3.2节：渗流概率的连续性}
+\section{第3.2节：渗流概率的连续性}
+\source{第13页第3.2节开头，至第14页习题20结束}
+本节研究 $\theta(p)=\PP_p(0\conn\infty)$ 随开放参数 $p$ 的变化。第2.1节的单调耦合已经说明它单调不减，但单调函数仍可能有跳跃。本节证明：$\theta$ 在临界点以外连续，并且在临界点右连续；尚未由此解决的，只有临界点处是否会从左侧跳起。
+
+原文的两个方向使用不同工具：右连续性来自有限盒连接概率的递减逼近；超临界左连续性则依赖上一节的无限簇唯一性。下面按原文顺序展开，再讨论临界问题和习题19、20。
+
+\subsection{命题3.2：结论及端点的理解}
+\source{第13页 Proposition 3.2}
+命题断言
+\[
+ \boxed{\theta\text{ 在 }[0,1]\setminus\{p_c\}\text{ 上连续，且在 }p_c\text{ 右连续。}}
+\]
+区间端点的连续性按相对定义理解：$0$ 处只考察右极限，$1$ 处只考察左极限；若 $p_c=1$，则所谓在 $p_c$ 右连续没有来自区间内部的额外要求。在本节主要关心的 $\ZZ^d$、$d\ge2$ 情形，已有 $0<p_c<1$。
+
+命题不宣称 $\theta$ 处处可微，也不宣称其在 $p_c$ 连续。后面的临界猜想正是在讨论这个尚未排除的例外。
+
+\subsection{有限盒连接概率如何递减到无限连接概率}
+\source{第13页证明第一段}
+定义
+\[
+ A_n=\{0\conn\partial\Lambda_n\},\qquad
+ \theta_n(p)=\PP_p(A_n).
+\]
+这里可以把路径截在首次到达盒边界的位置，因此 $A_n$ 只依赖两端位于 $\Lambda_n$ 的有限边集 $E_n$。相应概率是多项式：
+\[
+ \theta_n(p)=\sum_{\eta\in\{0,1\}^{E_n}}
+       \mathbf1_{A_n}(\eta)p^{|\eta|}(1-p)^{|E_n|-|\eta|}.
+\]
+所以对固定 $n$，$\theta_n$ 连续；由单调耦合，它还随 $p$ 单调不减。
+
+另一方面，到达更远的盒边界必先经过较近的盒边界，因此
+\[
+ A_{n+1}\subset A_n,\qquad
+ \bigcap_{n\ge1}A_n=\{0\conn\infty\}.
+\]
+后一等式可直接从簇的大小理解：若原点簇遇到任意远的边界，它不可能是有限顶点集；若簇无限，它也不可能被包含在某个有限盒中。对递减事件使用概率的上连续性，得到
+\[
+ \theta_n(p)\downarrow\theta(p),\qquad
+ \theta(p)=\inf_n\theta_n(p).
+\]
+注意这里有两个不同的单调方向：对空间尺度 $n$ 递减，对参数 $p$ 递增，不能混淆。
+
+\Needspace{8\baselineskip}
+\subsection{为什么这种逼近给出右连续性}
+\source{第13页证明第一段末；对应习题19}
+固定 $p_0<1$，由于 $\theta$ 单调不减，右极限存在，且
+\[
+ \theta(p_0)\le\theta(p_0+):=\lim_{p\downarrow p_0}\theta(p).
+\]
+为证明反向不等式，\textbf{先固定 $n$}。由 $\theta(p)\le\theta_n(p)$ 及 $\theta_n$ 连续，
+\[
+ \theta(p_0+)\le\lim_{p\downarrow p_0}\theta_n(p)=\theta_n(p_0).
+\]
+这对每个 $n$ 都成立，再令 $n\to\infty$，得到
+\[
+ \theta(p_0+)\le\inf_n\theta_n(p_0)=\theta(p_0).
+\]
+于是 $\theta(p_0+)=\theta(p_0)$。这个证明没有交换两个极限，而是先利用对每个固定 $n$ 成立的上界，再取下确界。
+
+右连续性对所有 $p_0<1$ 成立，当然也包括 $p_0=p_c$。它只使用有限尺度逼近与参数单调性，没有使用无限簇唯一性。
+
+\subsection{左连续性：亚临界情形与共同耦合空间}
+\source{第13页证明第二段及随后两个概率等式}
+当 $p_0<p_c$ 时，$p_0$ 的足够小邻域仍在亚临界区间，那里 $\theta\equiv0$，连续性显然。剩下的是固定一个\textbf{确定参数} $p_0>p_c$，证明
+\[
+ \lim_{p\uparrow p_0}\theta(p)=\theta(p_0).
+\]
+取独立均匀变量 $U_e\sim\operatorname{Unif}[0,1]$，定义所有参数的耦合构型
+\[
+ \omega_e(p)=\mathbf1_{\{U_e\le p\}}.
+\]
+记耦合空间的概率为 $\mathbb Q$；每个 $\omega(p)$ 的边缘分布为 $\PP_p$。令 $I(p)$ 表示 $\omega(p)$ 中属于某个无限簇的所有顶点的集合。它对所有参数都有定义，并满足
+\[
+ p\le q\quad\Longrightarrow\quad I(p)\subset I(q).
+\]
+当无限簇存在且唯一时，$I(p)$ 就是原文写的 $C_p$。采用 $I(p)$ 的记号可以避免在亚临界参数下给“唯一无限簇”命名。
+
+选择确定序列 $q_j\uparrow p_0$，$q_j<p_0$。由耦合单调性，
+\[
+ \lim_{p\uparrow p_0}\theta(p)
+ =\lim_j\mathbb Q(0\in I(q_j))
+ =\mathbb Q\left(\bigcup_j\{0\in I(q_j)\}\right).
+\]
+而存在某个实数 $p<p_0$ 使 $0\in I(p)$，等价于存在某个 $q_j$ 有此性质，因为 $q_j$ 最终会大于该 $p$。所以原文的概率差可严谨写为
+\[
+ \theta(p_0)-\lim_{p\uparrow p_0}\theta(p)
+ =\mathbb Q\left(0\in I(p_0),\ 0\notin I(q_j)\text{ 对所有 }j\right).
+\]
+这是可数个可测事件组成的表达式，避免了对不可数并的可测性作未经说明的假设。
+
+\subsection{核心步骤：把有限连接路径提前到较小参数}
+\source{第13页选择 $p_1\in(p_c,p_0)$ 之后的论证}
+\textbf{第一步：先固定较低的超临界参数。}选择一个确定的 $p_1\in(p_c,p_0)$。由无限簇存在性及定理3.1，在参数 $p_1$ 和 $p_0$ 处分别几乎必然存在唯一无限簇。记它们为 $C_{p_1}$ 与 $C_{p_0}$。因为耦合单调，$C_{p_1}$ 在 $p_0$ 构型中仍然是无限连通集；由 $p_0$ 处的唯一性，
+\[
+ C_{p_1}\subset C_{p_0}.
+\]
+这里仅对\emph{两个固定参数}使用概率为一的结论，不要求证明“所有实参数同时都有唯一无限簇”。
+
+\textbf{第二步：排除阈值恰等于 $p_0$ 的边。}因为边集可数，且每个 $U_e$ 无原子，
+\[
+ \mathbb Q(\exists e\in E:U_e=p_0)
+ \le\sum_{e\in E}\mathbb Q(U_e=p_0)=0.
+\]
+因此可在一个概率为一的事件上，同时假设：两个固定参数处无限簇存在且唯一，以及没有任何边的阈值等于 $p_0$。
+
+\textbf{第三步：在这个事件上固定一个构型，假设 $0\in C_{p_0}$。}由于 $C_{p_1}$ 是 $C_{p_0}$ 的非空子集，而连通性意味着任意两顶点由有限路径相连，可以选一条 $p_0$-开放的\emph{有限路径} $\gamma$，从原点连接到某个 $z\in C_{p_1}$。
+
+若原点已经在 $C_{p_1}$ 中，则取参数 $p_1$ 即可。否则路径至少有一条边。对每条 $e\in\gamma$，开放性给出 $U_e\le p_0$，第二步排除等号，所以 $U_e<p_0$。由于路径有限，
+\[
+ M=\max_{e\in\gamma}U_e<p_0.
+\]
+取
+\[
+ r=\max\{p_1,M\}<p_0,\qquad
+ q=\frac{r+p_0}{2}\in(r,p_0).
+\]
+在参数 $q$ 时，$\gamma$ 的每条边都开放，因为其阈值不超过 $M<q$；同时，整个 $C_{p_1}$ 的原有开放连接仍然存在，因为 $q>p_1$。因此原点沿 $\gamma$ 连到一个无限连通集，得到
+\[
+ 0\in I(q)\quad\text{且}\quad q<p_0.
+\]
+这个 $q$ 可以随构型变化，但这正是“存在某个较小参数”的含义。随后选择足够大的 $j$ 使 $q_j\ge q$，便有 $0\in I(q_j)$。
+
+\textbf{第四步：得出左连续性。}在上述概率为一的事件上，
+\[
+ 0\in I(p_0)\quad\Longrightarrow\quad
+ 0\in I(q_j)\text{ 对某个 }j.
+\]
+所以前一小节表示概率差的事件概率为零，即
+\[
+ \lim_{p\uparrow p_0}\theta(p)=\theta(p_0).
+\]
+同一论证适用于 $p_0=1$，只要 $p_c<1$，并使用 $\mathbb Q(\exists e:U_e=1)=0$。因此也补足了区间右端点的左连续性。
+
+\textbf{为什么不能直接对一条无限开放路径这么做？}无限多条边虽然分别满足 $U_e<p_0$，其阈值的上确界仍可能等于 $p_0$。所以无法保证整条无限路径在一个更小的参数处已经全开。真正能取严格小于 $p_0$ 的最大值的是\emph{有限连接段}；无限尾部则由预先选定的 $p_1$-无限簇提供。唯一性的作用，是保证原点所在的 $p_0$-无限簇能够连到这个已有的无限簇。
+
+\subsection{原文最后一行的等号应如何阅读}
+\source{第13页证明末尾的两个事件概率}
+原文从“某点在 $p_0$ 才首次进入无限簇”写到“存在边满足 $U_e=p_0$”，并使用概率等号。上述论证严格给出的是：除去两个固定参数处唯一性或存在性失败的零测集，
+\[
+ \{\exists x:\ x\in I(p_0),\ x\notin I(p)\text{ 对所有 }p<p_0\}
+ \subseteq\{\exists e\in E:U_e=p_0\}.
+\]
+反向包含并未得到证明，也不应主张：一条阈值恰等于 $p_0$ 的边可能与无限连接毫无关系。因此推理时应写“$\le0$”或“由包含关系知概率为零”。在已经知道两边都是零后，把它们的概率写成等号当然数值上正确，但它不是事件等价的理由。
+
+对所有顶点 $x$ 的表述也没有引入新的不可数问题：顶点集可数，而且在同一个良好构型上，可以对每个 $x\in C_{p_0}$ 重复有限路径论证。为证明 $\theta$ 左连续，事实上只需要原点版本。
+
+\calnote{原文 ``there exists a finite open set from $0$ to $C_{p_1}$'' 应准确表述为“存在一条有限开放路径”。末式中的 $\exists e\in\ZZ^d$ 把边和顶点记号混用，应改为 $e\in E(\ZZ^d)$。末式等号掩盖了实际使用的单向事件包含，以上已区分。还有一个量词要点：$p_0$ 必须预先固定，不能把“每个固定 $p_0$ 都几乎必然无边阈值等于它”改写成“几乎必然所有 $p_0$ 都没有这样的边”。}
+
+\subsection{临界点的左连续性与猜想1}
+\source{第14页命题证明后的讨论及 Conjecture 1}
+对于 $p<p_c$，$\theta(p)=0$，所以在 $0<p_c$ 的格点情形，
+\[
+ \lim_{p\uparrow p_c}\theta(p)=0.
+\]
+结合刚证明的右连续性，有
+\[
+ \boxed{\theta\text{ 在 }p_c\text{ 连续}
+ \quad\Longleftrightarrow\quad\theta(p_c)=0.}
+\]
+也就是说，唯一剩下的跳跃可能是在临界点处从零跳到正值。右连续性并不排除这种左侧跳跃。
+
+原文的猜想1是：对任意 $d\ge2$，在 $\ZZ^d$ 上都有 $\theta(p_c)=0$。它等价于临界参数下几乎必然不存在无限簇：一个方向显然；另一方向使用平移不变性及可数并，
+\[
+ \PP_{p_c}(\exists\text{ 无限簇})
+ \le\sum_{x\in\ZZ^d}\PP_{p_c}(x\conn\infty)=0
+ \qquad\text{若 }\theta(p_c)=0.
+\]
+不能在命题3.2的证明中把这个临界结论当成已知，否则会循环使用尚未解决的问题。选择 $p_1\in(p_c,p_0)$ 的步骤在 $p_0=p_c$ 时恰好无法进行，这正是超临界左连续性证明不能直接覆盖临界点的原因。
+
+\subsection{按讲义列出的已知结果理解临界问题}
+\source{第14页猜想1前后的文献说明}
+下面按原文顺序说明其背景，维数范围与进展均按讲义所载内容解释，不把历史叙述当作对当前全部文献的更新。
+\begin{enumerate}
+ \item 二维情形。讲义将在后面的平面渗流部分证明临界时无无限簇，因此二维的 $\theta$ 在临界点也连续。
+ \item 高维情形。原文说明 Hara 和 Slade 利用蕾丝展开（lace expansion）证明了 $d\ge19$ 时的结论，并提到所引后续文献把范围改进到 $d\ge11$。这种方法用展开及误差控制比较高维渗流与近似树状结构；本节不证明该技术结果。
+ \item 中低维困难。原文预期相关方法可适用到临界维数附近 $d\ge6$，而 $d=3,4,5$ 需要不同策略。这里的预期与已证维数范围不同，不能将“expected”读作定理；$d=6$ 还涉及临界维数的特殊技术困难。
+ \item 半空间结果。原文举出 $\mathbb N\times\ZZ^2$ 内临界无限簇不存在的结果，作为三维问题的局部进展。此处需要注意参数所对应的底层图：在讨论 $\ZZ^3$ 的临界问题时，应明确使用 $p_c(\ZZ^3)$。即使在这个参数下半空间内没有无限簇，也不能直接推出整个 $\ZZ^3$ 没有无限簇，因为全空间中的连接路径可能反复穿越半空间边界。
+ \item 板层图结果。原文随后提到 $\ZZ^2\times G$，其中 $G$ 为有限图，并写出相应图自身临界参数 $p_c(\ZZ^2\times G)$ 下的无无限簇结论。这类图称为板层图（slab graphs）；它们在有限尺度上有厚度，但有两个无限延伸方向。
+ \item 指数增长图。原文还引用了指数增长图上的临界结果，并指向习题27。应在所引文献规定的图类和假设下理解；不能仅凭“指数增长”四个字，就把结论推广到任意不规则图。这也不是对 $\ZZ^d$ 中间维数问题的直接解决，因为 $\ZZ^d$ 的体积增长是多项式阶。
+\end{enumerate}
+这里重要的区分是：参数必须与底层图对应；受限区域内的连接与整个图上的连接不同；引用的局部或特殊图结果不会自动补全猜想。原文 ``previous theorem'' 指的是前面的 Proposition 3.2，准确说应为“前一命题”；``expected to work until $d\ge6$'' 可理解为“预期适用范围向下推进到维数6附近”，不是一个新证明。
+
+\subsection{习题19：一般函数版本的右连续性}
+\source{第14页 Exercise 19}
+设 $f_n$ 是某区间上的连续、单调不减实值函数，且对每个 $t$ 有 $f_n(t)\downarrow f(t)$，假设极限为有限值。首先，若 $s<t$，则 $f_n(s)\le f_n(t)$，取极限得 $f(s)\le f(t)$，所以 $f$ 也单调不减。
+
+固定有右邻域的 $t$，右极限 $f(t+)$ 存在。由单调性有 $f(t)\le f(t+)$；对每个固定 $n$，$f\le f_n$，故
+\[
+ f(t+)\le\lim_{s\downarrow t}f_n(s)=f_n(t).
+\]
+对 $n$ 取下确界，得到 $f(t+)\le f(t)$。于是 $f(t+)=f(t)$。
+
+\textbf{为什么不能同样推出左连续？}一个具体反例是连续递增函数列
+\[
+ f_n(t)=
+ \begin{cases}
+ 0,&t\le-1/n,\\
+ 1+nt,&-1/n<t<0,\\
+ 1,&t\ge0.
+ \end{cases}
+\]
+它对 $n$ 逐点递减，极限是 $f(t)=\mathbf1_{\{t\ge0\}}$。这个极限在 $0$ 右连续，却不左连续。因此原文由递减多项式逼近推出的右连续性已经是该类抽象论证能保证的方向；超临界左连续性确实需要额外的渗流结构。
+
+\Needspace{8\baselineskip}
+\subsection{习题20：超临界区间内严格递增}
+\source{第14页 Exercise 20}
+需要证明：若 $p_c<p<q\le1$，则 $\theta(p)<\theta(q)$。单调耦合只直接给出非严格不等式；要证明严格，必须找出一批正概率构型，使原点在参数 $p$ 时没有无限连接，却在参数 $q$ 时获得无限连接。
+
+\textbf{第一步：找到能在不经过原点时连到无穷的邻点。}对原点的每个邻点 $v$，令
+\[
+ B_v(p)=\{v\text{ 在删去原点的图中，按参数 }p\text{ 连接到无穷}\}.
+\]
+如果 $0$ 在参数 $p$ 时连接到无穷，就存在从 $0$ 出发的无限自避开放路径；删去它的第一条边和起点后，其余路径不再访问 $0$，所以某个 $B_v(p)$ 发生。因此
+\[
+ \theta(p)\le\sum_{v:v\sim0}\mathbb Q(B_v(p)).
+\]
+由 $\theta(p)>0$，可固定一个邻点 $v$ 满足
+\[
+ \mathbb Q(B_v(p))\ge\frac{\theta(p)}{2d}>0.
+\]
+该事件完全不依赖原点关联边的均匀变量，这个独立性将在下一步使用。
+
+\textbf{第二步：让原点在 $p$ 时孤立、在 $q$ 时接入已有无限部分。}记 $e=\{0,v\}$，考虑事件
+\[
+ B_v(p)\cap\{p<U_e\le q\}
+       \cap\bigcap_{\substack{a\ni0\\a\ne e}}\{U_a>p\}.
+\]
+在此事件上，参数 $p$ 时原点的所有邻边关闭，所以原点簇是单点；参数 $q$ 时 $e$ 已打开，而 $v$ 在参数 $p$ 时已有的无限连接仍保留，所以原点在 $q$ 时连到无穷。各部分使用不交坐标，事件概率为
+\[
+ \mathbb Q(B_v(p))(q-p)(1-p)^{2d-1}>0.
+\]
+于是由单调耦合中的差事件分解，得到严格下界
+\[
+ \boxed{\theta(q)-\theta(p)
+ \ge\frac{\theta(p)}{2d}(q-p)(1-p)^{2d-1}>0.}
+\]
+这完成习题。它不需要对无限事件直接使用 Russo 公式，也不需要额外假定 $\theta$ 可微；事实上本证明只用到超临界的正概率、局部独立性和单调耦合。
+
+\clearpage
+\subsection{本节校读索引与逻辑关系}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+原文位置 & 修正或补充\\
+\midrule
+\endhead
+第13页有限盒极限 & 先固定尺度使用连续性，再取下确界；不能未经证明交换两个极限。\\
+第13页 $C_p$ 记号 & “某个 $p<p_0$”宜用可数共尾序列表示；亚临界时可用所有无限簇顶点集 $I(p)$ 避免未定义记号。\\
+第13页左连续性核心 & ``finite open set'' 应为有限开放路径；必须对这条有限路径取阈值最大值，并与固定的 $p_1$ 比较。\\
+第13页证明末式 & $e\in\ZZ^d$ 应为 $e\in E(\ZZ^d)$；实际证明的是模零的事件包含，不是两个事件等价。\\
+第14页临界讨论 & ``previous theorem'' 应指前一命题；已证结果、技术预期与猜想应区分，文献进展按讲义年代解读。\\
+第14页习题19、20 & 前者只给出右连续，后者需要构造严格增加的正概率事件；二者都不自动给出可微性。\\
+\bottomrule
+\end{longtable}
+本节的主线是：有限尺度概率连续且向下逼近，得到所有参数处的右连续；超临界唯一无限簇使有限路径能够接上较低参数的无限部分，得到超临界左连续；临界左连续则等价于临界无无限簇，必须另行研究。习题20进一步排除超临界区间内的平台，但不代替临界问题的证明。
+\clearpage
+\fancyhead[R]{\small 第3.3节：亚临界指数衰减}
+\section{第3.3节：亚临界区域的指数衰减}
+\source{第14页第3.3节开头，至第18页习题27结束}
+本节证明相变的锐性（sharpness）：在临界点以下，远距离连接以指数速度衰减；在临界点以上，无限连接概率至少按距临界点的距离线性增长。随后把半径尾界加强为簇体积尾界，再通过习题讨论长程模型、关联长度及指数增长图。
+
+本节较长，原文有一些不能只靠字面补齐的地方。下文按讲义顺序保留主线，区分已证明的原结论、必要的严谨化，以及有明确反例的公式；对后者给出可用的修正版，不把较弱证明冒充原式的证明。
+
+\subsection{定理3.3：半径指数衰减与平均场下界}
+\source{第14页 Theorem 3.3 及随后说明}
+固定 $d\ge2$。记 $C(0)$ 为原点开放簇，$\theta_n(p)=\PP_p(0\conn\partial\Lambda_n)$。定理断言：对每个 $p<p_c$，存在 $c_p>0$，使所有整数 $n\ge1$ 满足
+\[
+ \theta_n(p)\le e^{-c_pn};
+ \qquad p>p_c\text{ 时，}\quad\theta(p)\ge c(p-p_c)
+\]
+其中第二个 $c>0$ 不依赖 $p$。第一个结论以原点簇的半径表述；它也控制直径，因为包含原点的簇若直径至少 $2n$，必有某个顶点距原点至少 $n$。
+
+当 $0<p<p_c$，沿某个坐标方向走 $n$ 步的固定路径全开的概率为 $p^n$，所以
+\[
+ p^n\le\theta_n(p)\le e^{-c_pn}.
+\]
+因此这里的衰减确实是指数尺度，不能把它加强成关于距离的超指数衰减。第二个结论称为平均场下界（mean-field lower bound）；它只是下界，不声称所有维数的临界指数都等于平均场值。
+
+原文介绍 Aizenman--Barsky 与 Menshikov 的早期证明，并采用较新的有限集合判据证明。下面先陈述两个主张，再按讲义顺序说明它们如何推出定理，最后分别证明主张。
+
+\subsection{式(3.4)：为什么对跨界边求和}
+\source{第14页式(3.4)}
+对有限顶点集 $S$，定义跨界边集
+\[
+ \Delta S=\{\{x,y\}\in E:x\in S,\ y\notin S\},
+\]
+每条无向边按“内端点 $x$、外端点 $y$”定向记一次。令
+\[
+ \boxed{\varphi_p(S)=p\sum_{xy\in\Delta S}
+        \PP_p(0\mathrel{\overset S\longleftrightarrow}x).}
+\]
+若 $0\notin S$，约定内部连接概率为零，从而 $\varphi_p(S)=0$。实际使用的集合均有限，故此量为有限和，并随 $p$ 连续、单调不减。
+
+对 $0\in S$，内部连接事件不使用跨界边 $xy$，故独立性给出
+\[
+ p\PP_p(0\mathrel{\overset S\longleftrightarrow}x)
+ =\PP_p(0\mathrel{\overset S\longleftrightarrow}x,\ \omega_{xy}=1).
+\]
+所以 $\varphi_p(S)$ 是“内端点属于原点内部簇的开放出口边数”的期望，不是至少有一个出口的概率；多个出口可以同时被计数，故它可能超过 $1$。
+
+令 $b_S(x)=\#\{y\notin S:xy\in E\}$，则等价的顶点求和形式是
+\[
+ \varphi_p(S)=p\sum_{x\in\partial S}b_S(x)
+             \PP_p(0\mathrel{\overset S\longleftrightarrow}x).
+\]
+因此它与不带权的 $\psi_p(S)=\sum_{x\in\partial S}\PP_p(0\mathrel{\overset S\longleftrightarrow}x)$ 并不相同。例如二维盒子的角点有两条出口边，平直边界上的非角点只有一条；$S=\{0\}$ 更有 $\varphi_p(S)=2dp$ 而 $\psi_p(S)=1$。第2.3节的 $\psi_p(S)<1$ 也是充分衰减判据，但不能据此互换两种定义、保留所有后续等式不变。
+
+\calnote{原文 $xy\subset E$ 应写为 $xy\in E$。跨界边与边界顶点是不同求和对象；改成顶点求和时必须保留出口重数 $b_S(x)$ 和因子 $p$。}
+
+\subsection{两个主张及随机集合的含义}
+\source{第14页 Claim 1、Claim 2 与 Remark 3.4}
+\textbf{主张1：有限尺度收缩。}若存在有限 $S\ni0$ 使 $\varphi_p(S)<1$，则 $\theta_n(p)$ 关于 $n$ 指数衰减。
+
+\textbf{主张2：导数恒等式。}固定 $n\ge1$，所有下述连接均限制在 $\Lambda_n$ 内。定义
+\[
+ \mathcal S=\{z\in\Lambda_n:
+        z\mathrel{\overset{\Lambda_n}{\not\longleftrightarrow}}\partial\Lambda_n\}.
+\]
+它是\emph{未连接到盒边界}的顶点集合。边界点通过零长度路径连接到自身，因此 $\mathcal S\cap\partial\Lambda_n=\varnothing$。特别地 $\mathcal S\subset\Lambda_{n-1}$，它的跨界边均属于 $E_n$。主张2为
+\[
+ \boxed{\theta_n'(p)=\frac1{p(1-p)}\EE_p[\varphi_p(\mathcal S)]},
+ \qquad0<p<1. \tag{导读3.5}
+\]
+这里 $\varphi_p(\mathcal S)$ 是先对每个确定集合 $S$ 计算确定数 $\varphi_p(S)$，再把随机集合的取值代入；不是把其中的概率擅自换成当前构型上的示性函数。
+
+\calnote{Remark 3.4 把“边界连通部分等于 $S$”写反了：应为未与边界连通的集合等于 $S$，或边界连通部分等于 $\Lambda_n\setminus S$。更精确地，给定 $\mathcal S=S$，关闭关键边数的条件期望为 $\varphi_p(S)/p$，见下面的证明。}
+
+\subsection{式(3.6)：辅助临界参数与真正临界参数}
+\source{第15页两个主张之前的推导}
+定义
+\[
+ \widetilde p_c=\sup\{p\in[0,1]:\exists\text{ 有限 }S\ni0,
+                                  \varphi_p(S)<1\}.
+\]
+括号中的参数集向下封闭：若某个 $S$ 在参数 $q$ 满足严格不等式，则在任意 $p\le q$ 也满足。于是对每个 $p<\widetilde p_c$，根据上确界可选出集合内的 $q>p$，再用同一 $S$ 得到 $\varphi_p(S)<1$。这补足了原文从上确界定义到“每个较小参数均满足判据”的一步。
+
+主张1遂给出 $\theta(p)=0$，所以 $p\le p_c$，再取上确界得到 $\widetilde p_c\le p_c$。此外 $S=\{0\}$ 给出 $\widetilde p_c\ge1/(2d)>0$；由 $p_c<1$，可知 $\widetilde p_c<1$。
+
+反过来，若 $p>\widetilde p_c$，对所有有限 $S\ni0$ 必有 $\varphi_p(S)\ge1$。而不含原点时该量为零，故主张2给出
+\[
+ \theta_n'(p)\ge\frac{\PP_p(0\in\mathcal S)}{p(1-p)}
+ =\frac{1-\theta_n(p)}{p(1-p)}. \tag{导读3.7}
+\]
+对 $p<1$，原点邻边全闭有正概率，因此 $\theta_n(p)<1$，可以除以 $1-\theta_n(p)$。
+
+\textbf{把积分过程写全。}先取 $\widetilde p_c<a<p<1$，在 $[a,p]$ 上积分：
+\[
+ \log\frac{1-\theta_n(a)}{1-\theta_n(p)}
+ \ge\log\frac{p(1-a)}{a(1-p)}.
+\]
+于是
+\[
+ 1-\theta_n(p)\le(1-\theta_n(a))\frac{a(1-p)}{p(1-a)}
+ \le\frac{a(1-p)}{p(1-a)}.
+\]
+令 $a\downarrow\widetilde p_c$，得到
+\[
+ \theta_n(p)\ge\frac{p-\widetilde p_c}{p(1-\widetilde p_c)}.
+\]
+此过程\textbf{没有假设 $\theta_n(\widetilde p_c)=0$}，只用了 $\theta_n(a)\ge0$。再令 $n\to\infty$，可得每个 $p>\widetilde p_c$ 都有 $\theta(p)>0$，从而 $p_c\le\widetilde p_c$。两边结合，$p_c=\widetilde p_c$，并得到更明确的下界
+\[
+ \boxed{\theta(p)\ge\frac{p-p_c}{p(1-p_c)}\ge p-p_c},\qquad p>p_c.
+\]
+端点 $p=1$ 直接由 $\theta(1)=1$ 处理。因此定理中的常数可取 $c=1$，而对每个 $p<p_c$，主张1恰好覆盖整个亚临界区域。
+
+\subsection{主张1的证明：路径切分、BK与递推}
+\source{第15页 Proof of Claim 1；同时解答习题23的BK部分}
+固定 $S\ni0$ 使 $q:=\varphi_p(S)<1$，取整数 $L$ 使 $S\subset\Lambda_{L-1}$。若原点连到 $\partial\Lambda_{kL}$，选一条自避开放路径，并取它\emph{第一次离开 $S$}时使用的边 $xy$，$x\in S,y\notin S$。路径分成三组不交开放边，分别见证
+\[
+ \{0\mathrel{\overset S\longleftrightarrow}x\},\quad
+ \{\omega_{xy}=1\},\quad
+ \{y\conn\partial\Lambda_{kL}\}.
+\]
+先把所有路径限制在有限盒中，再使用三事件的 BK 不等式并取极限，即得
+\[
+ \theta_{kL}(p)\le p\sum_{xy\in\Delta S}
+ \PP_p(0\mathrel{\overset S\longleftrightarrow}x)
+ \PP_p(y\conn\partial\Lambda_{kL}).
+\]
+三事件形式来自反复使用 BK；互不相交的三个见证也给出嵌套不交发生的见证。
+
+由于 $y\in\Lambda_L$，从 $y$ 到 $\partial\Lambda_{kL}$ 必先到达 $y+\partial\Lambda_{(k-1)L}$。由平移不变性，令 $\theta_0=1$，得到
+\[
+ \theta_{kL}(p)\le q\theta_{(k-1)L}(p),\qquad
+ \theta_{kL}(p)\le q^k. \tag{导读3.8}
+\]
+对 $n\ge2L$，$\theta_n\le q^{\lfloor n/L\rfloor}\le e^{-(-\log q)n/(2L)}$。对有限多个小尺度，$p<1$ 保证 $\theta_n<1$，缩小指数常数即可使 $\theta_n\le e^{-c_pn}$ 对全部 $n\ge1$ 成立。$p=0$ 单独处理即可；若 $p>0$，从原点沿 $S$ 内路径到出口可知 $q>0$。
+
+\subsection{主张2：从Russo公式到关闭关键边}
+\source{第15页式(3.9)--(3.11)；同时解答习题21}
+事件 $A_n$ 只依赖 $E_n$，因此可合法使用有限边版 Russo 公式：
+\[
+ \theta_n'(p)=\sum_{e\in E_n}\PP_p(\operatorname{Piv}_e(A_n))
+ =\frac1{1-p}\sum_{e\in E_n}
+       \PP_p(\omega_e=0,\operatorname{Piv}_e(A_n)).
+\]
+第二个等号使用关键性与本边状态独立。它不是对无限连接事件直接微分。
+
+关闭边 $e=xy$ 关键，当且仅当存在一个方向，使 $x$ 连接到原点、$y$ 连接到盒边界，而原点尚未连接到盒边界。所有连接均在盒内。充分性来自打开 $xy$ 后拼接两段路径；必要性来自把强制打开 $xy$ 后的一条自避连接路径在该边处切断。
+
+在关闭关键事件上，方向是唯一的：若两个端点都同时连接到原点和边界，则原点早已连接边界。因此把式(3.11)写成有序邻点对求和不会重复计算；若改用无向边求和，就必须在每条边的事件中包含两个可能方向。
+
+\subsection{主张2：随机集合分解与真正的独立性}
+\source{第15页末至第16页开头}
+固定一个可能的集合 $S\subset\Lambda_{n-1}$。事件 $\{\mathcal S=S\}$ 等价于：
+\begin{enumerate}
+ \item 每条从 $S$ 到 $\Lambda_n\setminus S$ 的边关闭；
+ \item $\Lambda_n\setminus S$ 中每个顶点通过该集合内部的开放路径连接到盒边界。
+\end{enumerate}
+这两个条件均不查看两端都在 $S$ 的边，所以 $\{\mathcal S=S\}$ 与所有 $S$ 内部边状态独立。条件1阻止内部顶点连出，条件2保证外部顶点都不被误列入 $S$。
+
+在 $\mathcal S=S$ 上，边 $xy$ 是朝外的关闭关键边，当且仅当 $xy\in\Delta S$ 且 $0\mathrel{\overset S\longleftrightarrow}x$。仅有 $0,x\in S$ 不够，因为它们可能属于 $S$ 内不同簇；内部连接条件不能省略。因此
+\begin{align*}
+ \theta_n'(p)
+ &=\frac1{1-p}\sum_S\sum_{xy\in\Delta S}
+     \PP_p(0\mathrel{\overset S\longleftrightarrow}x,\mathcal S=S)\\
+ &=\frac1{1-p}\sum_S\PP_p(\mathcal S=S)
+      \sum_{xy\in\Delta S}\PP_p(0\mathrel{\overset S\longleftrightarrow}x)\\
+ &=\frac1{p(1-p)}\EE_p[\varphi_p(\mathcal S)].
+\end{align*}
+只须对随机集合可能的取值求和；其余集合概率为零。这也解释了为什么全格点的 $\Delta S$ 在此没有多出盒外边：可能取值均不接触盒边界。由同一计算，给定 $\mathcal S=S$，关闭关键边数的条件期望为 $\varphi_p(S)/p$。
+
+\calnote{原文把条件简写成“$0,x$ 属于 $S$、$y$ 不属于 $S$”不充分，应保留 $0$ 到 $x$ 的内部连接。独立性也只在把随机集合固定成确定取值 $S$ 后才按坐标集应用，不能笼统声称“随机集合内外独立”。}
+
+\subsection{Remark 3.5、3.6：临界点界与发散的平均簇大小}
+\source{第16页两条 Remark}
+由 $\varphi_p(\{0\})=2dp$，得到 $p_c(d)\ge1/(2d)$。又因 $\ZZ^d$ 包含二维坐标平面，$p_c(d)\le p_c(2)=1/2$；这里二维等号是后面第4节将证明的结论，不是本节已独立建立的事实。
+
+对每个有限 $S$，条件 $\varphi_p(S)<1$ 在 $[0,1]$ 的相对拓扑下是开条件。将这些集合对 $S$ 取并，所得参数集也是相对开集；由 $\widetilde p_c=p_c$、向下封闭及 $p_c<1$，它恰好是 $[0,p_c)$。因此对每个有限 $S\ni0$ 都有 $\varphi_{p_c}(S)\ge1$，特别是每个盒子。
+
+记易感率（susceptibility）为
+\[
+ \chi(p)=\EE_p|C(0)|=\sum_{x\in\ZZ^d}\PP_p(0\conn x),
+\]
+等号来自 Tonelli 定理。对 $n\ge1$，盒边界顶点最多有 $d$ 条出口边，因此
+\[
+ \varphi_{p_c}(\Lambda_n)
+ \le dp_c\sum_{x\in\partial\Lambda_n}\PP_{p_c}(0\conn x).
+\]
+不同 $n\ge1$ 的壳层不交，于是
+\[
+ \chi(p_c)\ge\frac1{dp_c}\sum_{n\ge1}\varphi_{p_c}(\Lambda_n)=\infty.
+\]
+这不意味着临界时已经存在无限簇：一个几乎必然有限的随机变量也可能有无限期望。
+
+\calnote{原文从 $n\ge0$ 求和而仍使用 $d$ 的出口上界；在 $\Lambda_0=\{0\}$ 处出口数是 $2d$。将和改从 $n=1$ 开始即可，不影响发散结论；或统一改用较粗的 $2d$。发散首先排除可求和的统一衰减上界，不能仅凭这一点直接得到每个方向的点态多项式下界；后者还需习题26的附加论证。}
+
+\subsection{定理3.7：体积指数尾界及原文的端点问题}
+\source{第16页 Theorem 3.7}
+半径指数衰减本身仅直接给出体积的伸缩指数上界：$|C|\ge n$ 迫使半径至少为常数倍 $n^{1/d}$，从而有 $\PP_p(|C|\ge n)\le A_pe^{-a_p n^{1/d}}$。定理3.7的实质加强是
+\[
+ \boxed{\PP_p(|C|\ge n)\le A_pe^{-a_p n}},\qquad n\ge1,
+\]
+其中 $A_p<\infty,a_p>0$。等价地，可缩小常数，使无前因子的版本对所有 $n\ge2$ 成立。
+
+\calnote{原文写 $\PP_p(|C|\ge n)\le e^{-c'_pn}$ 对所有 $n$ 成立，不能包括 $n=1$，因为原点总在自己的簇中，左边为 $1$ 而右边小于 $1$。应加前因子，或限定 $n\ge2$。后面的粗粒化估计本来也带有常数，须额外处理小尺度。}
+
+\subsection{粗粒化证明：原文思路与需补齐的地方}
+\source{第16--17页定理3.7证明及式(3.12)}
+粗粒化（coarse graining）把大小为 $k$ 的盒子当成新图上的顶点。一个大开放簇必须访问许多盒子，其中绝大多数盒子都必须发生从内盒到外盒边界的连接；当 $k$ 大时，这种事件很稀少。虽相邻盒子相关，但能从很多盒子中选出固定比例、相互分离的一批，从而获得独立概率乘积。
+
+原文有几处必须明确：动物（lattice animal）是有限连通顶点集，计数必须固定根，否则全空间中有无穷多个平移动物；good 应要求连接到 $\partial\Lambda_{2k}(x)$，不是仅连接到包含内盒的 $\Lambda_{2k}(x)$；去掉靠近原点的例外盒子后，剩余动物不一定连通；最大度为 $D$ 的图上，通常只能保证独立集大小至少 $m/(D+1)$，不是无条件的 $m/D$。原文“盒子以 $k$ 为中心”也应为“以 $x$ 为中心”。下面给出保留其思想的完整版本。
+
+\subsection{粗粒化证明的一个严格实现}
+把格点分成互不交的块 $Q_z=kz+\{0,\ldots,k-1\}^d$，$z\in\ZZ^d$。定义放大块
+\[
+ Q_z^+=kz+\{-k,\ldots,2k-1\}^d.
+\]
+称 $z$ 良好，如果在 $Q_z^+$ 内有从 $Q_z$ 到 $\partial Q_z^+$ 的开放路径。其概率由并集界和定理3.3控制为
+\[
+ q_k\le k^d e^{-c_pk}\longrightarrow0.
+\]
+边界到内块的最小距离为 $k$，所以该估计适用。若两个块索引的 $\ell^\infty$ 距离至少 $3$，放大块不交，良好事件使用不交边集而独立。
+
+令 $V_C=\{z:C\cap Q_z\ne\varnothing\}$。它在块索引的最近邻图上连通并包含 $0$，而 $|V_C|\ge|C|/k^d$。除去满足 $0\in Q_z^+$ 的至多 $M=3^d$ 个例外索引，$V_C$ 中每个索引都良好：沿簇内通往原点的路径，必须从其放大块内走到边界。
+
+若 $|C|\ge n$，便能从 $V_C$ 选出含根 $0$、大小恰为 $m=\lceil n/k^d\rceil$ 的连通动物。最大度 $2d$ 的最近邻图中，这类有根动物数不超过 $(2d)^{2m}$：选规范生成树的深度优先遍历，用长度 $2(m-1)$ 的行走编码即可。
+
+对每个固定动物，去掉至多 $M$ 个例外索引，从剩余点贪心选取两两距离至少 $3$ 的集合。每选一点最多排除 $5^d$ 个点，故选得至少 $(m-M)/5^d$ 个；当右端负时，下述粗界仍无害。于是
+\[
+ \PP_p(|C|\ge n)
+ \le(2d)^{2m}q_k^{(m-M)/5^d}.
+\]
+固定足够大的 $k$ 使 $(2d)^2q_k^{1/5^d}\le e^{-1}$，得到
+\[
+ \PP_p(|C|\ge n)\le q_k^{-M/5^d}e^{-m}
+ \le A_pe^{-n/k^d}.
+\]
+$p=0$ 直接处理即可。对 $0<p<p_c$，$q_k>0$，前因子有限。再利用所有 $n\ge2$ 都有 $\PP_p(|C|\ge n)\le1-(1-p)^{2d}<1$，把有限多个小 $n$ 吸收到较小的指数常数中，即得无前因子的 $n\ge2$ 版本。
+
+\subsection{习题21--23：导数、最大簇尺度与另一种出口分解}
+\source{第17页 Exercise 21--23}
+习题21就是上面主张2的详细证明。习题22考虑盒内顶点所属簇的半径：对每个 $x\in\Lambda_n$，平移不变性给出
+\[
+ \PP_p(x\conn x+\partial\Lambda_r)\le e^{-c_pr}.
+\]
+所以半径超过 $C_p\log n$ 的簇若遇到盒子，其概率至多 $|\Lambda_n|e^{-c_p C_p\log n}$，取 $c_pC_p>d$（并适当处理整数取整）便趋于零。若“半径”围绕簇的其他中心定义，可用直径至多两倍相应最大距离调整常数。这里首先说的是最大半径或直径为 $O(\log n)$，不是仅凭定理3.3就已经证明最大体积为 $O(\log n)$；体积结论还须使用定理3.7及同样的并集界。
+
+习题23的 BK 证明已在主张1中给出。不用 BK 的证明如下。探索原点在 $S$ 内的簇 $\mathcal C$；固定取值 $C$ 后，已查看的边可取为
+\[
+ D_C=\{uv:u,v\in S,\ \{u,v\}\cap C\ne\varnothing\}.
+\]
+事件 $\{\mathcal C=C\}$ 只依赖 $D_C$。在原点连接到目标集 $T=\partial\Lambda_{kL}$ 的构型中，沿一条自避开放路径取\emph{最后离开 $C$}的边 $xy$。则 $x\in C$ 且 $y\notin S$，否则 $y$ 会属于内部簇 $C$。后续路径不再访问 $C$，因此不用 $D_C$，也不用 $xy$。
+
+对固定 $C,xy$，让后续连接事件只使用删去 $D_C\cup\{xy\}$ 的图中的边。从而簇事件、$xy$ 开放、该后续连接三者独立，后续概率不超过 $\PP_p(y\conn T)$。对 $C,xy$ 求并集界再求和，得到
+\[
+ \PP_p(0\conn T)\le
+ p\sum_{xy\in\Delta S}\PP_p(0\mathrel{\overset S\longleftrightarrow}x)
+                           \PP_p(y\conn T).
+\]
+这正是式(3.8)所需的第一步。选“最后离开”以及删去已探索边，是恢复真实独立性的关键。
+
+\subsection{习题24：长程相互作用及必要修正}
+\source{第17页 Exercise 24}
+为使无向模型及通常的有限强度近似明确，取 $J_{xy}=J_{yx}=J(x-y)\ge0$，并假设 $\sum_{z\ne0}J(z)<\infty$。原文没有写出对称性及可求和性；若不加任何控制，可能每个顶点有无穷多条开放邻边，标准证明需要另作讨论。令
+\[
+ p_{xy}(\beta)=1-e^{-\beta J_{xy}},\qquad
+ \vartheta(\beta)=\PP_\beta(0\conn\infty),\qquad
+ \beta_c=\inf\{\beta\ge0:\vartheta(\beta)>0\},
+\]
+并定义
+\[
+ \varphi_\beta(S)=\sum_{x\in S,y\notin S}
+ (1-e^{-\beta J_{xy}})\PP_\beta(0\mathrel{\overset S\longleftrightarrow}x),\quad
+ \widetilde\beta_c=\sup\{\beta:\exists S\ni0\text{ 有限},\varphi_\beta(S)<1\}.
+\]
+非平凡结论讨论 $\widetilde\beta_c<\infty$ 的情形。
+
+\textbf{第二问的正确全局下界。}原文要求对所有 $\beta\ge\widetilde\beta_c$ 有 $\vartheta(\beta)\ge c(\beta-\widetilde\beta_c)$，这在 $c>0$ 且参数无界时不可能，因为概率至多为 $1$。正确的全局形式是
+\[
+ \vartheta(\beta)\ge1-\frac{\widetilde\beta_c}{\beta},
+ \qquad\beta>\widetilde\beta_c.
+\]
+在任何固定有界区间内，它才进一步给出统一线性下界。
+
+推导时对有限域到外部的连接概率求导。每条边的参数导数为 $J_{xy}e^{-\beta J_{xy}}$，改写为关闭关键边后系数为 $J_{xy}$。探索边界簇后，利用
+\[
+ J_{xy}\ge\frac{1-e^{-\beta J_{xy}}}{\beta}
+\]
+得到 $\vartheta_n'(\beta)\ge(1-\vartheta_n(\beta))/\beta$，再从 $a>\widetilde\beta_c$ 积分并令 $a\downarrow\widetilde\beta_c$、$n\to\infty$。对无限多跨界边，可将域外顶点合并为目标点：域内每个 $x$ 的外连边概率为 $1-\exp(-\beta\sum_{y\notin\Lambda_n}J_{xy})$，于是仍是有限图计算；可求和性使该强度有限。也可先截断相互作用再作相应极限。
+
+\textbf{有限程情形。}若所有跳跃长度小于 $R$，取 $L$ 足够大容纳 $S$ 及其 $R$ 邻域，出口分解仍得到固定步长的收缩递推。更自然的事件是 $\{0\conn\Lambda_n^c\}$，因为长边可以跳过最近邻意义的壳层 $\partial\Lambda_n$；这给出退出盒子的指数尾界，也蕴含到达该壳层的上界（调整一个尺度即可）。
+
+\textbf{一般可求和情形的易感率。}选 $S$ 使 $q=\varphi_\beta(S)<1$，在有限域 $\Lambda_n$ 中令
+\[
+ M_n=\max_{x\in\Lambda_n}\sum_{y\in\Lambda_n}
+           \PP_\beta(x\mathrel{\overset{\Lambda_n}\longleftrightarrow}y).
+\]
+以 $x$ 为中心平移 $S$，目标在 $x+S$ 内的贡献至多 $|S|$；其余目标的路径首次跨出 $x+S$，由出口分解与 BK 得到贡献至多 $qM_n$。域边界只会删去路径与出口，故不增加上界。因此
+\[
+ M_n\le|S|+qM_n,\qquad M_n\le\frac{|S|}{1-q}.
+\]
+令 $n\to\infty$，单调收敛得到 $\sum_y\PP_\beta(0\conn y)<\infty$。长程连接未必指数衰减，故此处的易感率结论不能擅自加强为距离指数尾界。结合超临界下界可同样识别两个临界参数。
+
+\subsection{习题25：树图估计与指数矩证明体积尾界}
+\source{第17页 Exercise 25}
+第一问的直接结果是前述 $e^{-a n^{1/d}}$ 型伸缩指数界，它还保证每个固定阶矩有限。第二问用 Markov 不等式：若某个 $\varepsilon>0$ 满足 $\EE_p e^{\varepsilon|C|}<\infty$，则
+\[
+ \PP_p(|C|\ge n)\le\EE_p[e^{\varepsilon|C|}]e^{-\varepsilon n}.
+\]
+这个前因子不可直接删去，尤其不能在 $n=1$ 时删去。
+
+令 $\tau(x,y)=\PP_p(x\conn y)$、$\chi=\EE_p|C|<\infty$。展开示性函数之积并用 Tonelli 定理，得到
+\[
+ \EE_p|C|^r=\sum_{x_1,\ldots,x_r}
+ \PP_p(0,x_1,\ldots,x_r\text{ 属于同一开放簇}).
+\]
+原文连接链记号表示这些点处于同一簇，不要求按指定次序经过它们的自避路径。
+
+当 $0,x,y$ 同簇时，在连接它们的有限开放树中取三条路径的分支点 $u$，得到三个边不交见证。允许 $u$ 等于某个端点，此时对应路径长度为零。由 BK，
+\[
+ \PP_p(0,x,y\text{ 同簇})\le\sum_u\tau(0,u)\tau(u,x)\tau(u,y).
+\]
+对 $x,y,u$ 求和，由平移不变性每一步产生一个 $\chi$，得到 $\EE_p|C|^2\le\chi^3$。
+
+一般情形使用连接根 $0$ 与 $r$ 个带标号终点的最小树，压缩非标记的二度点；高度分支点可展开成若干三度点，新增边取零长度。若某个标记点在树内部，也用零长度末枝将它视为叶子。这些约定处理重合终点和退化情形，避免错误地声称每次都有实际三度顶点。
+
+每个二叉骨架有 $r-1$ 个分支点及 $2r-1$ 条线段。对各线段使用 BK，得到连接概率乘积；再对所有分支点与终点位置求和，按树从叶子向根逐个消元，每条线段贡献 $\chi$，于是
+\[
+ \EE_p|C|^r\le A_r\chi^{2r-1}.
+\]
+带标号叶子的无序二叉骨架数满足 $A_1=1$、$A_{r+1}=(2r-1)A_r$：把新叶子插入旧骨架的任意一条线段并分叉；逆向删除新叶子唯一恢复。故 $A_r=(2r-3)!!\le2^r r!$，特别地 $A_2=1,A_3=3$，与原题第二、三阶估计一致。
+
+因此当 $2\varepsilon\chi^2<1$ 时，
+\[
+ \EE_p e^{\varepsilon|C|}
+ =1+\sum_{r\ge1}\frac{\varepsilon^r}{r!}\EE_p|C|^r
+ \le1+\chi^{-1}\sum_{r\ge1}(2\varepsilon\chi^2)^r<\infty.
+\]
+这完成体积指数尾界的另一证明。它体现了树图估计（tree-graph bound）的作用：不仅各阶矩有限，还要控制它们至多按常数的 $r$ 次方乘 $r!$ 增长。
+
+\subsection{习题26前半：次可加性与关联长度}
+\source{第17--18页 Exercise 26，第1--3问}
+记 $\tau_n(p)=\PP_p(0\conn ne_1)$。由 Harris 不等式和平移不变性，
+\[
+ \tau_{n+m}(p)\ge\tau_n(p)\tau_m(p).
+\]
+因为连接到 $me_1$ 及从那里连接到 $(m+n)e_1$ 同时发生就保证总连接。原文 $x_0$ 应统一改成 $0$。于是 $a_n=-\log\tau_n$ 次可加，Fekete 引理给出
+\[
+ \lambda(p)=\lim_n\frac{a_n}{n}=\inf_{n\ge1}\frac{a_n}{n},\qquad
+ \xi(p)=\lambda(p)^{-1},\qquad \tau_n(p)\le e^{-n/\xi(p)}.
+\]
+约定 $1/0=\infty$，并取 $\xi(0)=0$。$0<p<p_c$ 时定理3.3与直线开放路径下界给出 $0<\xi(p)<\infty$。
+
+令 $b_n=|\partial\Lambda_n|$。在到达半径 $n+m$ 的自避路径首次经过 $\partial\Lambda_n$ 的位置切开，再用 BK，得到
+\[
+ \theta_{n+m}(p)\le b_n\theta_n(p)\theta_m(p).
+\]
+迭代并用 $\tau_{kn}\le\theta_{kn}$，得到
+\[
+ \theta_n(p)\ge b_n^{-1}e^{-n\lambda(p)}.
+\]
+另一方面，从壳层并集界可找 $x\in\partial\Lambda_n$，使 $\PP_p(0\conn x)\ge\theta_n/b_n$。将 $x$ 的一个最大绝对值坐标通过格点对称性移到第一坐标，并令其为 $n$；再作反射及 Harris 拼接，得到
+\[
+ \tau_{2n}(p)\ge\PP_p(0\conn x)^2\ge(\theta_n/b_n)^2.
+\]
+结合 $\lambda\le-\log\tau_{2n}/(2n)$，得实用的双边估计
+\[
+ \frac{-\log\theta_n(p)-\log b_n}{n}
+ \le\lambda(p)\le
+ \frac{-\log\theta_n(p)+\log b_n}{n}. \tag{关联长度比较}
+\]
+特别地，$-n^{-1}\log\theta_n(p)$ 与 $\lambda(p)$ 的差至多为 $(\log b_n)/n\to0$。
+
+同一反射拼接给任意 $x\in\partial\Lambda_n$ 的局部判据
+\[
+ \lambda(p)\le-\frac1n\log\PP_p(0\mathrel{\overset{\Lambda_n}\longleftrightarrow}x),
+\]
+即题目要求的 $\xi$ 下界。因为 $\varphi_{p_c}(\Lambda_n)\ge1$，存在这样的 $x$ 使内部连接概率至少 $1/(p_c|\Delta\Lambda_n|)$。先固定 $n$ 令 $p\uparrow p_c$，利用有限盒概率连续性，再令 $n\to\infty$，得到 $\lambda(p)\to0$，即 $\xi(p)\to\infty$。
+
+上述“关联长度比较”的误差与 $p$ 无关，故在 $p>0$ 的紧区间上，连续函数 $-n^{-1}\log\theta_n(p)$ 一致收敛到 $\lambda(p)$。所以 $\lambda$ 连续，$\xi$ 在 $(0,p_c)$ 连续。在 $p\downarrow0$ 时，自避路径计数给 $\theta_n(p)\le\sum_{\ell\ge n}(2dp)^\ell$（$2dp<1$），从而 $\lambda(p)\ge-\log(2dp)\to\infty$，即 $\xi(p)\to0$。这补足 $[0,p_c)$ 的连续性。
+
+\subsection{习题26后半：原文方向性下界的问题与可证版本}
+\source{第18页 Exercise 26，第4--5问及随后说明}
+反射得到的 $\tau_{2n}\ge\PP_p(0\conn x)^2$ 是正确的，但它不能直接推出原文写的统一下界
+\[
+ \PP_p(0\conn x)\ge c\|x\|_\infty^{-2d(d-1)}
+                       e^{-\|x\|_\infty/\xi(p)}.
+\]
+事实上这个亚临界公式对一般方向不成立。取 $d=2$、$x=(n,n)$、$0<p<1/16$。任何连接路径至少长 $2n$，所以
+\[
+ \PP_p(0\conn(n,n))\le\frac{(4p)^{2n}}{1-4p}.
+\]
+而直线开放路径给出 $\lambda(p)\le-\log p$，故原文所声称的下界至少为 $cn^{-4}p^n$。因 $16p^2<p$，这与上界的指数衰减率矛盾，对任何固定 $c>0$ 都如此。轴向关联长度不能未经修正地用 $\ell^\infty$ 距离描述所有方向的相同指数率。
+
+这里给出一个由前面步骤确实可证、足以处理临界问题的较粗版本。由 $\theta_n\ge b_n^{-1}e^{-n\lambda}$ 及反射拼接，
+\[
+ \tau_{2n}(p)\ge b_n^{-4}e^{-2n\lambda(p)}.
+\]
+奇数轴向距离可再用一条开放边和 Harris 不等式补齐。因此存在 $c_p>0$ 使轴向连接满足
+\[
+ \tau_m(p)\ge c_p(1+m)^{-4(d-1)}e^{-m\lambda(p)}.
+\]
+沿坐标轴依次拼接连接到 $x$ 的 $d$ 段路径，再用 Harris，得到
+\[
+ \boxed{\PP_p(0\conn x)\ge c_{p,d}(1+\|x\|_\infty)^{-4d(d-1)}
+           e^{-\|x\|_1/\xi(p)}.}
+\]
+在 $p\in[p_c/2,p_c)$ 上可选统一正的前因子；令 $p\uparrow p_c$，两点连接概率从左连续（有限连接路径的单调并），且 $\xi(p)\to\infty$，得到临界点的多项式下界
+\[
+ \PP_{p_c}(0\conn x)\ge c_d(1+\|x\|_\infty)^{-4d(d-1)}.
+\]
+\textbf{第5问的更强临界指数可单独恢复。}不必经过有问题的第4问：直接用 $\varphi_{p_c}(\Lambda_n)\ge1$，可找 $x\in\partial\Lambda_n$ 使
+\[
+ \PP_{p_c}(0\mathrel{\overset{\Lambda_n}\longleftrightarrow}x)
+ \ge\frac1{p_c|\Delta\Lambda_n|}\ge c_d n^{-(d-1)}.
+\]
+反射与 Harris 拼接于是给出 $\tau_{2n}(p_c)\ge c_d' n^{-2(d-1)}$。奇数距离再补一条边，其概率因子为固定正数 $p_c$；然后沿 $d$ 个坐标方向拼接，得到
+\[
+ \boxed{\PP_{p_c}(0\conn x)\ge
+        c_d''(1+\|x\|_\infty)^{-2d(d-1)}.}
+\]
+对 $x\ne0$，调整常数便是原题第5问的形式；写成 $1+\|x\|_\infty$ 还能包括原点。可见第5问的临界结论成立，但需要上述独立论证，不能把它当成错误的亚临界方向性公式的直接推论。
+
+原文随后介绍轴向的 Ornstein--Zernike 渐近式：对固定 $0<p<p_c$，
+\[
+ \PP_p(0\conn ne_1)=\frac{c(p)}{n^{(d-1)/2}}e^{-n/\xi(p)}(1+o(1)).
+\]
+它远比本节的粗界精细，属于引用的更深结果，不能在临界点直接代入。原文 ``Orstein'' 漏了字母 $n$，应为 ``Ornstein''。
+
+\subsection{习题27：可和且指数增长的传递图临界不渗流}
+\source{第18页 Exercise 27}
+设图无限、连通、局部有限、顶点传递且可和，并有球体积下界 $|\Lambda_n|\ge e^{c_{\rm vg}n}$。按原文顺序证明如下。
+
+第一问：若 $\theta(p_c)>0$，由习题18，临界无限簇几乎必然唯一。因此“$x$ 和 $y$ 都属于无限簇”蕴含二者相连，Harris 不等式及传递性给出
+\[
+ \PP_{p_c}(x\conn y)\ge\theta(p_c)^2>0
+\]
+的统一下界。
+
+第二问：应定义
+\[
+ u_n(p)=\min_{x:\operatorname{dist}(0,x)=n}\PP_p(0\conn x),\qquad u_0=1.
+\]
+原文右边误写成 $\PP_{p_c}$，应为 $\PP_p$，否则后面关于参数 $p$ 的讨论没有意义。对距离 $n+m$ 的顶点，沿一条最短路径在距离 $n$ 处切开，利用 Harris 与传递性即得 $u_{n+m}(p)\ge u_n(p)u_m(p)$。
+
+第三问：有限集合出口判据及导数下界的证明可移植到此图，不需要欧氏坐标；用任意有限连通域穷竭和顶点传递性即可识别辅助临界参数。若 $p<p_c$，便存在有限 $S$ 使出口期望小于 $1$，习题24中 $M_n\le|S|+\varphi_p(S)M_n$ 的论证给出 $\chi(p)<\infty$。
+
+第四问：若某个 $n\ge1$ 有 $u_n(p)>e^{-c_{\rm vg}n}$，令 $\alpha=-\log u_n(p)/n<c_{\rm vg}$。对任意距离 $r=kn+s$、$0\le s<n$，超乘性给出 $u_r\ge u_n^ku_s\ge c_0e^{-\alpha r}$，其中 $c_0>0$ 是有限个余数对应的最小常数（$p>0$ 时各 $u_s>0$）。因此球内每个顶点的连接概率至少 $c_0e^{-\alpha N}$，从而
+\[
+ \chi(p)\ge\sum_{x\in\Lambda_N}\PP_p(0\conn x)
+ \ge c_0 e^{(c_{\rm vg}-\alpha)N}\longrightarrow\infty,
+\]
+矛盾。故所有 $p<p_c$ 都有 $u_n(p)\le e^{-c_{\rm vg}n}$；$p=0$ 直接成立。
+
+第五问：固定两个顶点，连接事件是有限开放路径事件的可数并，在单调耦合下其概率从左连续。每个球面有限，所以 $u_n(p)\uparrow u_n(p_c)$ 当 $p\uparrow p_c$。因此 $u_n(p_c)\le e^{-c_{\rm vg}n}\to0$，与第一问在 $\theta(p_c)>0$ 下的统一正下界矛盾。于是 $\theta(p_c)=0$。
+
+这里可和性用于唯一性，指数增长用于将较慢的两点衰减与有限易感率矛盾；两个假设有不同作用。习题标题用 Cayley 图、正文用传递图，以上证明按正文的传递图假设叙述。
+
+\clearpage
+\subsection{第3.3节校读索引与使用范围}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+原文位置 & 修正或需补充的内容\\
+\midrule
+\endhead
+式(3.4) & $xy\subset E$ 改为 $xy\in E$；顶点求和必须含出口重数与 $p$。\\
+Remark 3.4 & 边界连通部分是 $\Lambda_n\setminus\mathcal S$；关闭关键边条件期望为 $\varphi_p(S)/p$。\\
+式(3.6)--(3.7) & 补充参数集向下封闭；积分无需且不能假设有限盒临界概率为零。\\
+式(3.11)之后 & $0,x\in S$ 不代替内部连通；求和方向需明确，随机集合固定后才使用坐标独立性。\\
+Remark 3.6 & 出口上界 $d$ 在 $n=0$ 失效；从 $n=1$ 求和或改为 $2d$。\\
+定理3.7 & 原式在 $n=1$ 错误，应加前因子或限定 $n\ge2$。\\
+粗粒化证明 & good 的目标应为外盒边界；动物需有根，例外盒删除后不保证连通，独立集通常为 $m/(D+1)$ 下界。\\
+习题24 & 无界 $\beta$ 上统一线性下界不可能；改为 $1-\widetilde\beta_c/\beta$，并明确模型的对称性与可求和假设。\\
+习题25 & 骨架允许零长度枝及重合顶点；指数矩给出的尾界有前因子。\\
+习题26 & $x_0$ 改为 $0$；第4问以轴向关联长度和 $\ell^\infty$ 距离给所有方向同一指数下界不成立，正文给出反例及较粗修正版；Orstein 改为 Ornstein。\\
+习题27 & $u_n(p)$ 定义中的测度应为 $\PP_p$，不是固定的 $\PP_{p_c}$。\\
+\bottomrule
+\end{longtable}
+主定理的关键是同一个 $\varphi_p$ 兼具两种作用：低于 $1$ 时给出空间递推收缩，处处不低于 $1$ 时给出参数微分下界。两者识别同一个临界点，才把“某些小参数指数衰减”升级为“所有亚临界参数指数衰减”。体积尾界、长程易感率与关联长度都是这一结论的进一步应用，但各自需要本节补出的独立论证与适用条件。
+\clearpage
+\fancyhead[R]{\small 第4.1节：Kesten定理与平面对偶}
+\section{第4.1节：Kesten定理与平面对偶}
+\source{第18页第4节及第4.1节开头，至第22页习题31结束}
+从本节开始，讲义专门讨论二维方格上的键渗流。目标是证明 Kesten 定理：临界参数恰为 $1/2$，并且在临界参数处没有无限簇。证明把平面对偶、精确的矩形穿越概率、无限簇唯一性与第3.3节的指数衰减结合起来。
+
+下文按原文顺序，先解释对偶与三层启发式，再严谨展开命题4.1、推论4.2和定理4.3，最后讨论习题28--31。习题30的原文包含缺失条件和未说明的极限；对这些地方将明确指出，避免把不完整题意当成现成定理。
+
+\subsection{无限方格及有限子图的对偶}
+\source{第18页第4.1节第一段}
+原图顶点为 $\ZZ^2$，每条边连接最近邻顶点。把每个单位正方形面的中心作为新顶点，再连接相邻面中心，得到对偶方格
+\[
+ (\ZZ^2)^*=(\tfrac12,\tfrac12)+\ZZ^2.
+\]
+每条原图边 $e$ 都恰有一条对偶边 $e^*$ 与其垂直交叉，交点为两边中点。例如
+\[
+ \{(i,j),(i+1,j)\}^*
+ =\{(i+\tfrac12,j-\tfrac12),(i+\tfrac12,j+\tfrac12)\}.
+\]
+类似地，竖直原边的对偶边是水平边。
+
+讲义对有限图的定义是在这个既定嵌入中进行的：若 $G=(V,E)$ 是有限的方格子图，则
+\[
+ E^*=\{e^*:e\in E\},\qquad
+ V^*=\bigcup_{e\in E}\{e^*\text{ 的两个端点}\},\qquad G^*=(V^*,E^*).
+\]
+因此，对偶顶点可能位于原有限图外侧，对偶图也可能有悬挂边；不能简单地只取原矩形内部小方格的中心。
+
+\textbf{它与一般平面图的面邻接对偶有何区别？}一般有限平面图的通常对偶把\emph{外部无界面}作为一个顶点；讲义这里直接截取无限方格中的交叉边，没有把所有外侧面中心合并成一个点。这是两种不同的边界约定。本节矩形穿越需要保留外侧端点的位置，以区别上、下边界，所以应采用讲义的截取约定。
+
+\calnote{原文 ``For a finite graph $G$'' 在此必须理解为“给定平面方格嵌入中的有限子图”，不是任意抽象有限图。若图没有指定平面嵌入，单凭邻接关系不能定义哪条边从哪一侧横穿它。}
+
+\subsection{对偶构型：对偶开放等于原边关闭}
+\source{第18页对偶构型定义}
+定义
+\[
+ \omega^*_{e^*}=1-\omega_e.
+\]
+因此 $e$ 与 $e^*$ 不可能同时开放。若原边独立且以概率 $p$ 开放，则对偶边独立且以概率 $1-p$ 开放。将对偶方格平移回原方格后，其边缘分布就是 $\PP_{1-p}$。
+
+这不是说 $\omega$ 与 $\omega^*$ 独立：后者由前者完全决定。同一构型中原图开放路径不能横穿对偶开放路径，因为交叉处要求某一原边同时开放和关闭。许多平面阻断论证正是利用这种逐边互补关系。
+
+\subsection{Heuristic level 0：自对偶点的直觉}
+\source{第18页末至第19页开头}
+Heuristic 是“启发式论证”，这里的 level 是论证精细程度，而不是已经证明的数学结论。第0层的想法是：原图参数由 $p$ 控制，对偶参数为 $1-p$，所以原图无限簇的出现阈值为 $p_c$，对偶无限簇随 $p$ 增大而消失的阈值为 $1-p_c$。若额外相信整个系统只有一次宏观转变，就会猜测
+\[
+ p_c=1-p_c,\qquad p_c=\tfrac12.
+\]
+缺口是“只有一次宏观转变”没有证明。原图无限簇出现的临界值定义当然是一个数，但这不自动排除对偶系统在另一个参数发生不同的转变。第3.1节的“无限簇唯一性”也不是“相变点唯一性”，两者不能混为一谈。
+
+\subsection{Heuristic level 1：共存与同时不渗流的两种疑问}
+\source{第19页 Heuristic level 1}
+若 $p_c<1/2$，选 $p\in(p_c,1-p_c)$，则 $p$ 和 $1-p$ 都超临界，原图和对偶图都几乎必然有无限簇。直觉上两个平面无限网络可能互相阻挡，因此作者猜测这种共存不能发生，进而猜测 $p_c\ge1/2$。
+
+但原图与对偶各自唯一，并不单靠一句话就排除共存；不能擅自认为任意两个无限连通集合都必须相交。正式排除需要平面拓扑、概率对称性或其他结构。后面的命题4.1会提供一种严格实现方式。
+
+若 $p_c>1/2$，选 $p\in(1-p_c,p_c)$，则两套系统都亚临界。作者此时猜测：原图所有簇都有限，是否会迫使对偶有无限簇？一般而言并不会；有限原簇外的对偶围绕结构不必彼此连成一个无限簇。事实上，本节最后证明的临界构型恰好使原图、对偶图都没有无限簇。
+
+所以“二者都不渗流”在单个参数处完全可能。真正要排除的是自对偶点附近存在一整段这样的参数区间；这仍须使用比定性的“簇有限”更强的估计。
+
+\subsection{Heuristic level 2：有限矩形穿越与阻断}
+\source{第19页 Heuristic level 2 及图4}
+令
+\[
+ R_n=[0,n]\times[0,n-1]\cap\ZZ^2,
+ \qquad H_n=\{R_n\text{ 内存在从左边到右边的开放路径}\}.
+\]
+在这里路径的所有顶点与边都在指定矩形内。平面对偶的有限域穿越二择一告诉我们：恰好发生以下二者之一：
+\begin{enumerate}
+ \item 原图在 $R_n$ 中存在左右开放穿越；
+ \item 对偶图在对应截取域中存在上下对偶开放穿越。
+\end{enumerate}
+二者不能同时发生，因为左右与上下曲线必须交叉，而相交的原边与对偶边不能同时开放。
+
+为何至少发生一个？若没有左右穿越，考虑矩形内所有与右边连接的顶点。它们不碰左边，且其边界上朝向补集的原边全部关闭；沿分隔右侧连通部分与左边的界面追踪，就能抽出一条从上到下的对偶开放路径。图4中蓝色为右侧连通部分，红色为相应对偶界面。这是“没有开放穿越”如何变成“有对偶阻断”的具体机制。
+
+\calnote{此处原文写 ``see Fig. 5''，对应穿越对偶性的图实际是 Figure 4；Figure 5 是后面的命题4.1构造。}
+
+\subsection{具体写出矩形的对偶边及旋转后的形状}
+\source{第19页图4及式(4.1)}
+对 $R_n$ 的全部最近邻边应用讲义的定义，可以逐类列出 $R_n^*$：
+\begin{itemize}
+ \item 原水平边的对偶是竖边，横坐标为 $i+1/2$，$0\le i\le n-1$；它们沿纵向从 $-1/2$ 接到 $n-1/2$。
+ \item 原竖边的对偶是横边，纵坐标为 $j+1/2$，$0\le j\le n-2$；横向边的两个端点为 $i-1/2$ 与 $i+1/2$，$0\le i\le n$。
+\end{itemize}
+因此其用于上下穿越的核心顶点矩形是
+\[
+ Q_n^*=[\tfrac12,n-\tfrac12]\times[-\tfrac12,n-\tfrac12]
+         \cap(\ZZ^2)^*.
+\]
+核心的横向跨度为 $n-1$、纵向跨度为 $n$。完整 $R_n^*$ 还在左右两侧有悬挂横边，分别连接到横坐标 $-1/2$ 与 $n+1/2$；这些死端边不影响上下穿越。核心的最上、最下横边原本不在这个截取边集中，但添加它们也不影响“从整条上边到整条下边”的穿越事件，因为它们只沿出发边或到达边移动。
+
+同理，原矩形左右两条边上的竖边不影响左右穿越：一条路径可以截在最后离开左边、首次到达右边的位置。删去或添加这些无关边后，对偶核心旋转 $90$ 度再平移，恰好与宽 $n$、高 $n-1$ 的原矩形穿越问题同构。
+
+因此不能把完整的 $R_n^*$ 直接说成平移后的 $R_n$；精确相等的是\emph{去掉无关边后、经过旋转的穿越问题}。高度取 $n-1$，正是为了补偿对偶边界外移半格带来的一个单位差。
+
+\subsection{式(4.1)为何是精确的二分之一}
+记 $V_n^*$ 为上述对偶上下穿越事件。逐构型的二择一给出 $H_n^c=V_n^*$。在 $p=1/2$ 时，对偶边也以参数 $1/2$ 独立开放；再用上一小节的旋转同构，得到
+\[
+ \PP_{1/2}(V_n^*)=\PP_{1/2}(H_n).
+\]
+因此
+\[
+ 1-\PP_{1/2}(H_n)=\PP_{1/2}(H_n),\qquad
+ \boxed{\PP_{1/2}(H_n)=\tfrac12\quad(n\ge1).}
+\]
+这不是近似结论，也不是 $n\to\infty$ 的极限。$n=1$ 时，原图就是一条水平边，其开放概率确为 $1/2$。
+
+严格说，虽然这一段标题仍是 Heuristic level 2，但有限穿越二择一与式(4.1)是可以严谨证明的事实。启发式部分在于接下来尚未证实的极限猜测：亚临界穿越概率应趋零，超临界穿越概率应趋一。前者若成立便排除 $1/2<p_c$；后者若成立便排除 $1/2>p_c$。原文说第一条“不易证明”，指的是仅凭定性直觉不够；已有定理3.3后，它会变成最后一段的简短并集估计。
+
+\subsection{命题4.1的第一步：平方根技巧控制四个方向}
+\source{第20页 Proposition 4.1 及证明第一行}
+命题断言：若 $\theta(p)>0$，则 $\PP_p(H_n)\to1$。固定 $k$，令
+\[
+ \varepsilon_k=\PP_p(\Lambda_k\not\longleftrightarrow\infty).
+\]
+对 $N\ge k$，令 $E_L,E_R,E_T,E_B$ 分别表示 $\Lambda_k$ 在 $\Lambda_N$ 内连接到四条边的事件。它们递增，且由正方形对称性等概率。若 $\Lambda_k$ 接触无限簇，则一定能在盒内先到达外盒的某一侧。因此
+\[
+ \PP_p\bigl((E_L\cup E_R\cup E_T\cup E_B)^c\bigr)\le\varepsilon_k.
+\]
+对四个递减事件 $E_i^c$ 使用 Harris 不等式，得到
+\[
+ \PP_p\Bigl(\bigcap_iE_i^c\Bigr)
+ \ge\prod_i\PP_p(E_i^c)=(1-\PP_p(E_L))^4.
+\]
+从而每个方向的连接概率都至少为 $1-\varepsilon_k^{1/4}$。所谓平方根技巧在四个对称事件时出现的是四次方根，不是 $1/4$ 的乘法因子。
+
+\subsection{命题4.1的第二步：小盒嵌入矩形与事件概率估计}
+\source{第20页定义 $n'$ 与 $A_n$ 的段落}
+原文令 $m=n'=\lfloor(n-1)/2\rfloor$，在
+\[
+ c_L=(m,m),\qquad c_R=(m+2,m)
+\]
+放置半径 $k$ 的小盒，并令 $A_n$ 表示左小盒在 $R_n$ 内连接到左边、右小盒在 $R_n$ 内连接到右边。
+
+这里必须\textbf{先固定 $k$，再令 $n$ 足够大}。只要求 $n\ge k$ 并不能保证小盒位于矩形内部。为严格使用第一步，取左侧外正方形
+\[
+ c_L+\Lambda_m\subset R_n
+\]
+及右侧外正方形
+\[
+ c_R+\Lambda_\ell\subset R_n,\qquad \ell=n-m-2.
+\]
+左方形的左边位于 $x=0$，右方形的右边位于 $x=n$。若 $n$ 偶数，$\ell=m$；若 $n$ 奇数，$\ell=m-1$。对足够大的 $n$，$m,\ell\ge k$，两侧都能应用前一小节的正方形估计。正方形内的路径当然也是 $R_n$ 内的路径，所以
+\[
+ \PP_p(\text{左侧要求失败})\le\varepsilon_k^{1/4},\qquad
+ \PP_p(\text{右侧要求失败})\le\varepsilon_k^{1/4}.
+\]
+最后用失败事件的并集界，而不是假设左右两事件独立，得到
+\[
+ \boxed{\PP_p(A_n)\ge1-2\varepsilon_k^{1/4}.}
+\]
+这同时解决了原文中小盒可能不在矩形内的问题，以及奇数边长时不能将同一个外正方形机械平移到右侧的问题。
+
+\subsection{命题4.1的核心：全空间唯一性如何给出矩形内连接}
+\source{第20页图5、证明最后一行及脚注2}
+不能直接说“两个长路径都属于唯一无限簇，所以已经在矩形内相连”：它们可能暂时属于大的有限簇，即使属于同一无限簇，连接路径也可能绕出当前矩形。需要证明坏事件 $A_n\setminus H_n$ 的概率趋于零。
+
+把整个构型与矩形平移 $-c_L$。利用平移不变性，这不改变每个 $n$ 的事件概率。平移后两个小盒固定为 $\Lambda_k$ 和 $(2,0)+\Lambda_k$；令它们的并为有限集 $K$。矩形变为
+\[
+ D_n=[-m,n-m]\times[-m,n-1-m],
+\]
+它包含 $\Lambda_m$，所以随着 $n\to\infty$，任何固定有限路径最终都包含在 $D_n$ 中。以下在同一个全空间构型中考察这些固定中心的事件。
+
+在无限簇存在且唯一的概率一事件上，所有与有限集 $K$ 相交的全空间有限簇只有有限多个，其并是有限集。故当 $n$ 足够大时，这些有限簇都不能从 $K$ 伸到 $D_n$ 的左右边。此后，只要 $A_n$ 发生，它的两条长路径的起点都必须属于唯一无限簇。
+
+集合 $K$ 与这个无限簇的交仍是有限集。为其中各顶点选取连接到一个共同顶点的有限开放路径；有限条有限路径的并是有限的，所以当 $n$ 再足够大时，所有这些连接路径都位于 $D_n$。此后 $A_n$ 的两条长路径一定能在 $D_n$ 内连接，因而产生左右穿越。
+
+因此对几乎每个构型，$\mathbf1_{A_n\setminus H_n}$ 在平移后的共同空间中最终等于零。由有界收敛，
+\[
+ \PP_p(A_n\setminus H_n)\longrightarrow0.
+\]
+这里没有假设坏事件随 $n$ 单调。原文脚注仅说一串事件的交集包含在零概率事件中，并不足以对任意非单调事件列推出概率趋零；上面的“最终消失”论证补足了这一步。
+
+\subsection{命题4.1的结尾与等号修正}
+因为 $\PP_p(H_n)\ge\PP_p(A_n)-\PP_p(A_n\setminus H_n)$，所以固定 $k$ 后
+\[
+ \liminf_{n\to\infty}\PP_p(H_n)
+ \ge\liminf_{n\to\infty}\PP_p(A_n)
+ \ge1-2\varepsilon_k^{1/4}.
+\]
+又因无限簇几乎必然存在，递减事件 $\{\Lambda_k\not\longleftrightarrow\infty\}$ 的交为“不存在无限簇”，故 $\varepsilon_k\downarrow0$。最后令 $k\to\infty$，便得 $\liminf_n\PP_p(H_n)\ge1$，即所需极限为 $1$。
+
+\calnote{原文把两个 $\liminf$ 写成等号，应改为上面的 $\ge$。固定 $k$ 时，穿越完全可能绕开两个指定小盒，故不能反推 $A_n$；例如两小盒邻近的一批边全闭有正概率，能使 $A_n$ 失败，却不会阻止远处的大矩形穿越。图5中“由唯一性两条路径属于同一矩形内簇”的表述也只能通过上述渐近论证成立，不是对每个有限 $n$ 的直接断言。}
+
+\subsection{习题28：Zhang论证的思路与局部改边}
+\source{第21页 Exercise 28}
+本题给出排除 $p=1/2$ 渗流的另一条路线。先假设 $\theta(1/2)>0$，于是 $\varepsilon_n=\PP_{1/2}(\Lambda_n\not\longleftrightarrow\infty)\to0$。
+
+若盒子接触无限簇，从某条无限自避路径\emph{最后离开盒子}的位置，可得到从盒边通向无穷、此后不再回盒的开放尾路径。按离开位置所在的四条边分类，平方根技巧及对称性给出每一侧具有这种外部无限臂的概率至少 $1-\varepsilon_n^{1/4}$。这里“outside $\Lambda_n$”允许起点在边界，并保留第一条离盒边；不能要求起点本身也严格在盒外。
+
+在 $p=1/2$，对偶模型分布相同。以相容的原图、对偶边界约定，分别要求上、下有原图开放无限臂，左、右有对偶开放无限臂。由四个失败事件的并集界，得到原文的形式
+\[
+ \PP_{1/2}(B_n)\ge1-4\varepsilon_n^{1/4}.
+\]
+原图与对偶图相差半格，严谨定义时应把各侧视作穿过相应盒边的原边或对偶边；也可把两种盒子各外移一个固定宽度，得到同样趋于一的下界。不要把原图顶点坐标直接当成对偶顶点坐标。
+
+为何出现矛盾？当上述外部四臂事件有正概率时，通过有限能量，可以把盒内原图边都打开，而不改变已选定的外部无限臂。盒内于是能把上、下两条原图臂连起来；删除回路后可取一条经过盒子的双向无限原图开放路径。平面分离性质及四条臂在盒边的交错顺序，使左、右两条对偶臂处于该路径两侧。它们不可能越过原图开放路径相连，且两者都无限，于是存在至少两个不同的对偶无限簇。
+
+这与对偶伯努利模型的无限簇唯一性矛盾。该论证中的有限改边只用于迫使盒内连接；对偶臂的已固定部分放在修改区域外，因此仍保留。对偶端点及角点的半格差可用固定宽度边界带处理，不影响正概率与唯一性矛盾。
+
+因此 $\varepsilon_n$ 不能趋零，而假设 $\theta(1/2)>0$ 会使它趋零，故 $\theta(1/2)=0$。这里“四个方向等概率”是方格对称性的重要输入，不能未经修改移植到缺乏这些对称性的平面图。
+
+\subsection{习题29：亚临界衰减排除无限多层原图围墙}
+\source{第21页 Exercise 29}
+固定 $p<p_c$。设 $F_j$ 表示存在包围某个固定对偶顶点的原图开放简单回路，且其最大坐标半径位于 $[2^j,2^{j+1})$。这样的回路位于相应大盒中，且直径至少为常数倍 $2^j$，从其某顶点可沿回路连接到距离至少 $c2^j$ 的位置。因此并集界与定理3.3给出
+\[
+ \PP_p(F_j)\le C\,2^{2j}e^{-c_p'2^j},\qquad
+ \sum_j\PP_p(F_j)<\infty.
+\]
+由 Borel--Cantelli，几乎必然只有有限多个尺度出现包围该顶点的开放回路；每个有界区域只有有限多个简单回路，所以这类回路总数也有限。
+
+若对偶所有簇都有限，则取越来越大的对偶盒子，合并与盒子相交的所有对偶开放簇。它们的并仍有限；其外轮廓由关闭的对偶边横穿的原图开放边组成，可抽出包围该盒子的原图开放回路。盒子任意大就产生任意大尺度的回路，与上面矛盾。因此对偶图几乎必然存在无限簇。
+
+对偶参数为 $1-p$，所以 $1-p\ge p_c$。对所有 $p<p_c$ 取上极限，得到 $1-p_c\ge p_c$，即 $p_c\le1/2$。不必在这里预先断言对偶无限簇存在必要求严格 $1-p>p_c$；临界是否渗流正是需要证明的问题。
+
+\subsection{推论4.2与Kesten定理的正式证明}
+\source{第21页 Corollary 4.2、Theorem 4.3、Remark 4.4}
+先由命题4.1与式(4.1)得出：若 $\theta(1/2)>0$，则 $\PP_{1/2}(H_n)\to1$，但它对每个 $n$ 都等于 $1/2$，矛盾。因此
+\[
+ \theta(1/2)=0,
+ \qquad\PP_{1/2}(\exists\text{ 无限簇})=0,
+ \qquad p_c\ge\tfrac12.
+\]
+第二个结论由平移不变性与可数并得到；第三个结论因为若 $p_c<1/2$，参数 $1/2$ 就会超临界。
+
+为得反向界，原文采用比习题29更短的矩形估计。对任意 $p<p_c$，左右穿越必从某个左边顶点 $(0,j)$ 出发，并至少到达距它 $n$ 的位置。所以
+\begin{align*}
+ \PP_p(H_n)
+ &\le\sum_{j=0}^{n-1}\PP_p((0,j)\text{ 在 }R_n\text{ 内连到右边})\\
+ &\le n\PP_p(0\conn\partial\Lambda_n)
+ \le ne^{-c_pn}\longrightarrow0.
+\end{align*}
+如果 $p\ge1/2$，递增性和式(4.1)却给出 $\PP_p(H_n)\ge1/2$，不可能趋零。因此每个 $p<p_c$ 都满足 $p<1/2$，从而 $p_c\le1/2$。最终
+\[
+ \boxed{p_c(\ZZ^2)=\tfrac12,\qquad\theta(p_c)=0.}
+\]
+结合第3.2节，$\theta$ 在二维的整个 $[0,1]$ 上连续。证明并不循环：命题4.1只假设正概率渗流及唯一性，并未预先知道临界值；亚临界指数衰减也已在一般维数中独立证明。
+
+\subsection{习题30：一般周期平面格的对偶临界值关系}
+\source{第21--22页 Exercise 30}
+本题想把结论推广为
+\[
+ p_c(G)+p_c(G^*)=1,
+\]
+其中 $G$ 是具有合适局部有限性、周期性和非退化平面嵌入的格，$G^*$ 为其平面对偶。此时不假设左右、上下或旋转对称性，故不能把方格证明的四个方向等概率直接照搬。原文“$\ZZ^2$ acts transitively”可按其周期格背景理解；更一般的有限基本域模型还需相应的准传递版本。
+
+\textbf{第1问：容易的一侧。}允许使用该图上的亚临界指数衰减后，重复习题29的回路与 Borel--Cantelli 论证，得到 $p<p_c(G)$ 时对偶参数 $1-p$ 存在无限簇。因此 $1-p\ge p_c(G^*)$，令 $p\uparrow p_c(G)$ 得到和不超过 $1$。
+
+\textbf{反证假设中必须补上的关系。}要证明和至少为 $1$，反设和小于 $1$，然后选
+\[
+ p_c(G)<p<1-p_c(G^*),\qquad p^*=1-p>p_c(G^*).
+\]
+原文只写两参数分别超临界，必须补明 $p^*=1-p$。如果让两参数无关，二者都超临界根本不构成反证情形。
+
+\textbf{第2问的平衡小盒。}原文引入 $S_x=x+[0,s]^2$，试图选出一个位置 $x(R)$：在该位置连接下边、左边分别不弱于连接上边、右边，而向相应邻点移动一步后比较关系反转。它用“寻找概率比较改变方向的位置”替代旋转对称性；要完成存在性证明，需要明确小盒与矩形边界相交时的约定，并用平面交叉约束协调两个方向。不能只凭两个单独的中间值直觉，断言同一个格点同时满足全部四个条件。
+
+\textbf{第3--4问的半平面版本。}在半平面 $H$ 内固定横坐标 $m$，沿纵向移动小盒，比较它连到边界上半线 $\ell_+$ 与下半线 $\ell_-$ 的概率。选择比较关系翻转的相邻位置后，设两事件为 $E_+,E_-$。由 Harris 对补事件的正关联，
+\[
+ \PP_p((E_+\cup E_-)^c)\ge(1-\PP_p(E_+))(1-\PP_p(E_-)).
+\]
+若 $\PP_p(E_-)\ge\PP_p(E_+)$，右边至少为 $(1-\PP_p(E_-))^2$，故较有利方向的概率至少为
+\[
+ 1-\sqrt{\PP_p(S_x\mathrel{\overset H{\not\longleftrightarrow}}\ell)}.
+\]
+相邻位置则给另一个方向的同类估计。这部分代数并不要求反射对称，但右端的失败事件也必须明确连接限制在 $H$ 内，不能将它随意换成全空间连接失败事件。
+
+\textbf{第5--6问的作用及原文缺漏。}原文第5问说固定对偶线段在固定半平面中连到无穷的概率“趋于0”，却没有写趋向的变量；按字面，事件概率是一个固定数，无从谈极限。其论证意图是通过越来越大的原图连接障碍，排除对偶在半平面内的无限连接，再用此阻止平衡位置长期贴近矩形边界。这里必须补全参数次序、平移位置与障碍事件，不能把未定义的极限直接作为已证明结论。
+
+\textbf{第7--8问的最终逻辑。}这些步骤希望在两模型都超临界的反证假设下，通过平衡小盒、平方根技巧与唯一性，得到原文的两个极限：两个方向中至少一个穿越概率接近 $1$，而对偶阻断使至少一个接近 $0$。最后选择高度使垂直与水平穿越的优势刚刚交换。因为增高使垂直穿越更困难、水平穿越更容易，整数临界高度及相邻高度的估计应与前述两极限矛盾。这是“不依赖旋转对称性的平衡穿越”策略。
+
+\textbf{严格结论所需的额外定理。}若采用标准的平面伯努利非共存定理，即在上述周期平面格假设下，参数互补的原图与对偶不可能同时具有无限簇，则反向界可直接完成：假设和小于 $1$，选择上面的互补超临界参数，两边按各自边缘分布都几乎必然渗流，矛盾。结合第1问即得所需等式。
+
+这里明确将非共存定理作为额外输入；它不是“唯一性显然推出共存不可能”。原文第2、5、6、7问的几何细节属于建立这一输入的一条更长路线，以上解释其逻辑作用及题意缺漏，而不冒称已经从印刷题意逐问证明了它们。此扩展不参与前面方格 Kesten 定理的完整证明。
+
+\subsection{习题31：星--三角变换的正确参数}
+\source{第22页 Exercise 31 及图示}
+令 $p\in(0,1)$ 满足
+\[
+ p^3-3p+1=0.
+\]
+在三角形 $u,v,w$ 中，原来三条边各以概率 $p$ 开放；删去这三条边，加入中心 $x$ 及星形的三条边 $xu,xv,xw$。\textbf{新星形边的开放概率必须为 $1-p$}，与图中标注一致。
+
+\calnote{第1问文字把变换前后都写成参数 $p$，与图示及实际计算不符；星形侧应为 $1-p$。原文 ``Modify the graph $F$'' 的 $F$ 未定义，应为 $G$。方程在实数范围不止一个根，必须指定 $(0,1)$ 中的唯一根；其导数 $3p^2-3<0$ 保证该区间内唯一。}
+
+\textbf{验证三个边界顶点的连接分划相同。}只观察 $u,v,w$ 哪些彼此连通，共有五种分划：全不连、恰有指定的一对相连（共三种）、三者全连。三角形侧各概率为
+\[
+ \begin{array}{c|c}
+ \text{分划}&\text{概率}\\\hline
+ \text{全不连}&(1-p)^3\\
+ \text{仅指定一对相连}&p(1-p)^2\\
+ \text{三者全连}&3p^2(1-p)+p^3=3p^2-2p^3
+ \end{array}
+\]
+星形边取 $q=1-p$ 时，对应概率为
+\[
+ \begin{array}{c|c}
+ \text{全不连}&(1-q)^3+3q(1-q)^2=3p^2-2p^3\\
+ \text{仅指定一对相连}&q^2(1-q)=p(1-p)^2\\
+ \text{三者全连}&q^3=(1-p)^3.
+ \end{array}
+\]
+方程 $p^3-3p+1=0$ 恰等价于 $(1-p)^3=3p^2-2p^3$，所以两边分划分布完全相同。
+
+由此构造耦合：先抽取共同的边界分划，再在两边分别按各自给定分划的条件分布抽内部边状态，外部边保持一致。两边的边缘测度仍是相应的独立伯努利测度，且旧顶点之间的一切连接保持不变。不能要求每条对应边同开同闭；真正保持的是边界连接分划。
+
+\subsection{习题31：三角格与六角格的临界值}
+在三角格中，对同一朝向的全部小三角形同时作星--三角变换。这些三角形的边集两两不交，故可以独立实施上述耦合。变换后的图同构于六角格，旧顶点之间的连接保持；由于添加的中心顶点度数有限，无限簇存在性也保持。因此在上述特殊根 $p$ 处，三角格的参数 $p$ 与六角格的参数 $1-p$ 渗流与否相同。
+
+第2问：若 $p<p_c(\mathbb T)$，三角格亚临界指数衰减与平面对偶论证给出六角对偶格在参数 $1-p$ 存在无限簇。但星--三角耦合又将它转回三角格参数 $p$ 的无限簇，矛盾。因此 $p\ge p_c(\mathbb T)$。
+
+第3问：为证明另一方向，可使用习题30的对偶临界值关系。若 $p>p_c(\mathbb T)$，三角格在 $p$ 渗流，故星--三角耦合使六角格在 $1-p$ 渗流；然而
+\[
+ p_c(\mathbb H)=1-p_c(\mathbb T)>1-p,
+\]
+使它处于亚临界，矛盾。因此 $p\le p_c(\mathbb T)$。这里明确说明使用了习题30的扩展定理，而非仅凭局部变换就自动确定两个临界点。
+
+于是三角格与六角格的键渗流临界值为
+\[
+ \boxed{p_c(\mathbb T)=2\sin(\pi/18)\approx0.347296,
+ \qquad p_c(\mathbb H)=1-2\sin(\pi/18)\approx0.652704.}
+\]
+三角恒等式 $\sin3t=3\sin t-4\sin^3t$ 验证前一个数满足所需三次方程。令 $q=1-p$，代入可得第4问要求的六角格临界参数方程
+\[
+ \boxed{q^3-3q^2+1=0,\qquad q\in(0,1).}
+\]
+这些是\textbf{键渗流}临界值，不能与三角格点渗流的临界值 $1/2$ 混淆。
+
+\clearpage
+\subsection{第4.1节校读索引与证明关系}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+原文位置 & 判断及修正\\
+\midrule
+\endhead
+第18页有限图对偶 & 须指定为嵌入方格中的有限子图；讲义截取对偶不同于把无界面合成一点的通常有限平面图对偶。\\
+第19页 Heuristic level 2 & 图号应为 Figure 4；式(4.1)是严谨的精确恒等式，不是大尺度近似。\\
+第20页 $A_n$ 的构造 & 固定 $k$ 后须取足够大的 $n$；右侧内嵌外正方形半径需按奇偶调整。\\
+第20页概率极限 & $\liminf\PP(H_n)=\liminf\PP(A_n)$ 应改为 $\ge$；坏事件趋零须补固定中心后的有限簇与有限连接路径论证。\\
+图5与脚注2 & 全空间唯一性不能直接推出任意有限矩形内连通；非单调事件列的交集为零也不自动推出概率趋零。\\
+第21页习题28 & 外部路径允许从边界起步；原图与对偶的半格边界要一致，有限改边须保留外部四臂。\\
+习题30 & 反证假设须有 $p^*=1-p$；第5问缺少极限变量，第4问的失败事件须写清半平面限制。本文区分论证框架与额外使用的非共存定理。\\
+习题31 & 星形侧参数应为 $1-p$，不是 $p$；未定义的 $F$ 应为 $G$；三次方程须指定 $(0,1)$ 中的根。\\
+\bottomrule
+\end{longtable}
+方格主定理的严格链条是：对偶二择一与旋转给出半概率；唯一无限簇给出正概率渗流时穿越趋一，从而排除 $p=1/2$ 渗流；亚临界指数衰减给出穿越趋零，从而确定临界值不能大于 $1/2$。后面的非对称格与星--三角习题扩展了这一思想，但不应把它们尚需补充的几何步骤混入已完成的方格证明。
+\clearpage
+\fancyhead[R]{\small 第4.2节：RSW理论与穿越估计}
+\section{第4.2节：Russo--Seymour--Welsh理论}
+\source{第22页第4.2节开头，至第25页习题36结束}
+上一节在临界参数 $p=1/2$ 下得到近似正方形左右穿越概率恰为 $1/2$。本节进一步证明：对于任意固定长宽比，穿越概率在所有尺度上一致远离 $0$ 和 $1$。这称为盒穿越性质（box-crossing property）。关键难点是把正方形的穿越推广到长方形的困难方向；Russo--Seymour--Welsh（RSW）理论解决这一点。
+
+讲义的短证明有多处方向记号混用，下文采用一个自洽的方向版本逐步重写。后面习题中涉及未定义的随机簇测度或缺失的几何论证时，会区分本节已经证明的结果、合理的修正，以及仍需额外引理的步骤。
+
+\subsection{穿越事件与困难方向}
+\source{第22页第4.2节开头的记号}
+对格点矩形 $R=[a,b]\times[c,d]$，定义
+\begin{align*}
+ H(R)&=\{\text{在 }R\text{ 内有从左边到右边的开放路径}\},\\
+ V(R)&=\{\text{在 }R\text{ 内有从下边到上边的开放路径}\}.
+\end{align*}
+对 $R=[0,n]\times[0,k]$，简记为 $H(n,k)$、$V(n,k)$。第一个参数始终是横向宽度，第二个是纵向高度；$H$ 与 $V$ 指定连接的方向，而不是矩形长边的位置。
+
+当宽大于高时，水平穿越是困难方向（hard direction），竖直穿越是容易方向；高大于宽时则相反。RSW最有内容的部分是控制困难方向。把一个宽矩形里的水平穿越路径截短，容易得到窄矩形的水平穿越；反向延长却必须让不同路径真正接上，不能仅靠它们分别存在。
+
+\subsection{定理4.5：固定形状、改变尺度的统一界}
+\source{第22页 Theorem 4.5}
+对每个固定 $\rho>0$，存在只依赖长宽比的 $c(\rho)>0$，使
+\[
+ \boxed{c(\rho)\le\PP_{1/2}(H(\rho n,n))\le1-c(\rho).}
+\]
+其核心是常数不依赖尺度 $n$，但可以随 $\rho$ 改变。它不是说所有长宽比共用一个正下界；矩形越来越细长时，困难方向穿越可以很稀少。
+
+非整数边长须指定离散化，例如宽取 $\max\{1,\lceil\rho n\rceil\}$。也可以只要求充分大的 $n$，然后把有限多个非退化小尺度吸收到常数中。如果直接用向下取整且出现零宽矩形，水平穿越会因零长度路径恒真，原文的统一上界便失去意义。因此“所有 $n\ge1$”应附带非退化的格点取整约定。
+
+\subsection{先有一个困难长宽比，如何拼到任意长宽比}
+\source{第22页定理4.5之后的拼接说明}
+假设某个 $\rho>1$ 的困难方向穿越已有统一下界 $a>0$。令 $\varepsilon=\rho-1$，考虑
+\[
+ R_i=[i\varepsilon n,(i\varepsilon+\rho)n]\times[0,n].
+\]
+相邻矩形重叠一个边长为 $n$ 的正方形 $S_i=R_i\cap R_{i+1}$。若每个 $R_i$ 有水平穿越，且每个重叠正方形 $S_i$ 有竖直穿越，则相邻水平路径必各自与该竖直路径相交，因而连成一条更长的水平路径。
+
+若使用 $M$ 个矩形与 $M-1$ 个重叠正方形，Harris 不等式给出
+\[
+ \PP_{1/2}\left(\bigcap_{i=0}^{M-1}H(R_i)
+               \cap\bigcap_{i=0}^{M-2}V(S_i)\right)
+ \ge a^M b^{M-1},
+\]
+其中 $b>0$ 是正方形穿越下界，可取 $1/2$。选择只依赖目标长宽比 $\rho'$ 的有限 $M$，让这些矩形覆盖目标宽度，再截取穿越路径，就得到 $H(\rho'n,n)$ 的统一正下界。整数端点的微小调整可以用稍宽的重叠区及有限小尺度处理。
+
+正方形 $[0,n]^2$ 的水平、竖直穿越概率\emph{至少}是 $1/2$，而不必恰为 $1/2$：它包含上一节 $[0,n]\times[0,n-1]$ 的水平穿越事件，再用旋转即可得到两个方向的下界。
+
+\calnote{原文这里写成 $[0,n]\times[0,\rho n]$ 的水平穿越，方向颠倒；应与 $H(\rho n,n)$ 一致，改成 $[0,\rho n]\times[0,n]$。后面的具体 $R_i$ 定义正是后一种形状。原文概率乘积只写 $c(\rho)^{\lfloor\rho'/\varepsilon\rfloor}$，略去了重叠正方形因子和准确的事件数；可重定义常数写粗界，但逐项计算应如上。}
+
+上界来自对偶：没有原图水平穿越等价于有对偶竖直穿越。对偶矩形旋转后仍具有固定长宽比，应用其统一正下界便得 $\PP(H)\le1-c$。半格边界与一个格距的差异只改变常数，不改变尺度一致性。
+
+\subsection{定理4.6及原文方向错误的统一修正}
+\source{第23页 Theorem 4.6 及证明开头}
+定理给出一个具体的困难长宽比：
+\[
+ \boxed{\PP_{1/2}(H(3n,2n))\ge\frac1{128}\quad(n\ge1).}
+\]
+随后用上一小节的拼接即可得到定理4.5。偶数高度 $2n$ 的结果覆盖固定长宽比 $3/2$；一般整数高度可向内取相邻偶数高度，先得到某个仍大于 $1$ 的固定比例（例如充分大尺度上的 $6/5$），再拼接。有限小尺度单独调整常数。
+
+采用原文的三个区域
+\[
+ R=[-n,2n]\times[-n,n],\qquad S=[0,n]^2,\qquad S'=[-n,n]^2.
+\]
+为与“最右侧穿越”和关于横轴反射一致，以下定义
+\[
+ A=V(S),
+\]
+并令 $B$ 表示：$S$ 中有一条\emph{竖直}开放穿越，且它在 $S'$ 内连接到 $S'$ 的左边 $L$。先证明 $\PP_{1/2}(B)\ge1/8$。
+
+\calnote{原文把 $A$ 写成 $H(S)$，把 $B$ 中的穿越写成 horizontal，随后却讨论从上到下的路径和 right-most crossing。这些不能同时成立。本文统一采用竖直穿越；相应地，最后连接两条竖直穿越的第三个事件应为 $H(S)$，不是原文的 $V(S)$。另一种修正方式是把整套图形与方向一起旋转，但不能只改一个字母。}
+
+\subsection{探索最右侧穿越：为什么左侧仍有独立边}
+\source{第23页条件于 $\Gamma=\gamma$ 的步骤}
+在 $A$ 上取 $S$ 中最右侧的自避竖直开放穿越 $\Gamma$。可从右边探索，按固定规则处理接触与回路，以确定其左侧未探索区域；截掉路径在起始边、终止边上的多余部分，使它只在起点接触底边、在终点接触顶边。
+
+对于一条可能取值 $\gamma$，令 $\sigma(\gamma)$ 为关于横轴 $y=0$ 的镜像。两段相接后构成 $S'$ 中从上边到下边的分隔曲线。记 $D(\gamma)$ 为其左侧区域，允许目标端点落在曲线上，但不要求使用沿曲线行走的边。
+
+事件 $\{A,\Gamma=\gamma\}$ 可以通过 $\gamma$ 本身及其右侧边状态判断：$\gamma$ 开放，且右侧不存在可取代它的更右穿越。严格左侧的边不必查看。因此条件于该事件后，$D(\gamma)$ 内未探索的边仍以参数 $1/2$ 独立开放。已确定的路径边开放，这只会有利于与路径连接。
+
+这不是说条件后的整个构型仍是乘积测度；已探索区当然受到了条件约束。独立性只针对明确留下的那组坐标。为处理边界，可把曲线顶点作为目标，只用从左侧到达曲线的边，并排除沿曲线的已固定边。
+
+\calnote{原文此处写“事件由 $\gamma$ 上或 above $\gamma$ 的边决定”，与最右侧竖直探索不一致，应为“在 $\gamma$ 上或其右侧”。同时，$V(\gamma)$ 在原文表示随机形状区域，不是竖直穿越事件；本文改用 $D(\gamma)$ 以免重名。}
+
+\subsection{四分之一从哪里来：固定曲线后的反射论证}
+固定确定曲线 $\gamma$，在其左侧未探索区域放独立参数 $1/2$ 的边。记 $F_+$ 为从 $L$ 到上半段 $\gamma$ 的连接事件，$F_-$ 为从 $L$ 到下半段 $\sigma(\gamma)$ 的连接事件，路径在首次到达目标曲线处终止。
+
+将该自由边配置扩充成整个 $S'$ 上的独立构型。$S'$ 的任何左右开放穿越都必须先碰到分隔曲线 $\gamma\cup\sigma(\gamma)$，所以
+\[
+ \PP(F_+\cup F_-)\ge\PP_{1/2}(H(S'))\ge\tfrac12.
+\]
+区域 $D(\gamma)$ 关于横轴对称，反射交换两个目标，因此 $\PP(F_+)=\PP(F_-)$。再由并集界，
+\[
+ \tfrac12\le\PP(F_+\cup F_-)\le2\PP(F_+),
+ \qquad\PP(F_+)\ge\tfrac14.
+\]
+这个 $1/4$ 不需要假设 $F_+$、$F_-$ 独立。镜像路径 $\sigma(\gamma)$ 也不必在真实构型中开放，它仅作为对称的目标集合参与自由边概率比较；真实条件构型中已开放的是 $\gamma$，而 $F_+$ 正好把它接到 $L$。
+
+所以对每个可能的 $\gamma$，
+\[
+ \PP_{1/2}(B\mid A,\Gamma=\gamma)\ge\tfrac14.
+\]
+对所有 $\gamma$ 求和，得到
+\[
+ \PP_{1/2}(B)\ge\tfrac14\PP_{1/2}(A)\ge\tfrac18.
+\]
+原文最后说用式(4.1)于 $S'$；准确地说，这一最后因子是 $\PP(A)=\PP(V(S))\ge1/2$。前面 $1/4$ 的自由区比较才使用 $S'$ 的穿越下界。两处都由上一节近正方形恒等式加事件包含得到，不应说任意正方形穿越概率都精确等于 $1/2$。
+
+\subsection{最后拼接：为什么三个事件足够}
+关于竖线 $x=n/2$ 反射，将 $B$ 变成 $B'$：在 $S$ 内有竖直开放穿越，并在
+\[
+ [0,2n]\times[-n,n]
+\]
+内连接到右边 $x=2n$。故 $\PP_{1/2}(B')\ge1/8$。若 $H(S),B,B'$ 同时发生，$S$ 中的水平穿越必须分别与两条竖直穿越相交，从而把左端 $x=-n$ 与右端 $x=2n$ 接通，所有路径都在 $R$ 内。因此
+\[
+ H(S)\cap B\cap B'\subseteq H(R).
+\]
+这三个事件递增，由 Harris 不等式，
+\[
+ \PP_{1/2}(H(R))
+ \ge\PP_{1/2}(H(S))\PP_{1/2}(B)\PP_{1/2}(B')
+ \ge\tfrac12\cdot\tfrac18\cdot\tfrac18=\tfrac1{128}.
+\]
+平移 $R$ 即得定理4.6。\textbf{条件探索}只用于先估计 $B$，\textbf{Harris拼接}则对未条件化的递增事件使用，两者不能颠倒。
+
+\calnote{原文 $B'$ 的连接区域写为 $[0,2n]^2$，它不包含在 $R=[-n,2n]\times[-n,n]$ 中，不能保证最后路径位于 $R$。在上述自洽方向版本中，应改为 $[0,2n]\times[-n,n]$。}
+
+\subsection{推论4.7：单臂概率的多项式上下界}
+\source{第23页 Corollary 4.7 与第24页证明}
+记 $\pi(n)=\PP_{1/2}(0\conn\partial\Lambda_n)$，称为单臂概率（one-arm probability）。推论断言存在 $\alpha>0$，使
+\[
+ \frac1{2n}\le\pi(n)\le n^{-\alpha},\qquad n\ge1.
+\]
+下界来自上一节的近正方形穿越：若 $[0,n]\times[0,n-1]$ 左右穿越，则其左边某个顶点连接到距它 $n$ 的位置。左边有 $n$ 个顶点，故
+\[
+ \tfrac12\le\sum_{j=0}^{n-1}
+      \PP_{1/2}((0,j)\conn(0,j)+\partial\Lambda_n)=n\pi(n).
+\]
+这只是粗下界，并非真实临界指数的精确公式。
+
+\subsection{上界的几何阻断：每一层环带都有正概率挡住连接}
+对尺度 $r$，考虑上方横条中的竖直穿越事件
+\[
+ A_r=V([-3r,3r]\times[2r,3r]).
+\]
+若一条路径从 $\partial\Lambda_r$ 走到 $\partial\Lambda_{4r}$，先截在首次到达 $\partial\Lambda_{3r}$ 的位置，再看它到达的是哪一侧。在对应方向的横条或竖条中，它必有一次穿越。因此环带连接事件包含在 $A_r$ 的四个旋转版本的并中。
+
+由对偶与 RSW，上方横条不发生竖直穿越的概率至少为某个 $\delta>0$：它的补事件是长宽比固定的对偶水平穿越。四个补事件递减，Harris 不等式给出
+\[
+ \PP_{1/2}(\text{四个方向都不穿越})\ge\delta^4=:c_0>0.
+\]
+这种阻断发生时，原点不可能穿过该尺度的环带。可以直观地把它看作一层对偶屏障；四条事件之间可以相关，正关联给出所需的乘积下界。
+
+\subsection{环带独立性与式(4.4)的取整修正}
+取 $r_j=4^j$。刚构造的阻断事件只使用坐标半径在 $[2r_j,3r_j]$ 附近的条带边；不同 $j$ 的条带边集互不相交，因此这些\emph{局部阻断事件}独立。若原点连接到距离 $n$，所有满足 $3r_j\le n$ 的阻断都必须失败，于是
+\[
+ \pi(n)\le(1-c_0)^{\#\{j\ge0:3\cdot4^j\le n\}}
+ \le C n^{-\alpha_0}
+\]
+对某个 $C<\infty,\alpha_0>0$ 成立。也可用相邻环带内受限的穿越事件取乘积，但必须明确路径限制；\emph{允许任意绕行的全空间环带连接事件不独立}。
+
+原文从 $(1-c)^{\lfloor\log_4n\rfloor}$ 直接写到 $n^{-\alpha}$ 时少处理了取整常数。先得到 $Cn^{-\alpha_0}$ 后，取充分大的固定 $N_0$，对 $n\ge N_0$ 将它压到 $n^{-\alpha_0/2}$。对有限多个 $2\le n<N_0$，因为原点邻边全闭有正概率，$\pi(n)<1$，再取
+\[
+ 0<\alpha\le\min\left\{\frac{\alpha_0}{2},
+        \min_{2\le n<N_0}\frac{-\log\pi(n)}{\log n}\right\}
+\]
+即可得到所有 $n\ge2$ 的无前因子上界；$n=1$ 时右边为 $1$，自动成立。
+
+\calnote{式(4.4)的总体结论正确，但需补充环带事件的局部依赖范围及取整常数。不能把“不同尺度”直接当成独立性的理由，也不能不调整指数就删去取整产生的前因子。}
+
+\subsection{习题32：拓扑矩形中的穿越及模型记号问题}
+\source{第24页 Exercise 32}
+一个带四个按边界顺序排列的标记点 $a,b,c,d$ 的 Jordan 域，可看作拓扑矩形（topological rectangle）。本题想说明：固定这个形状，在网格变细时，两条指定对边弧之间的临界穿越概率仍有正下界。
+
+但原题展示式用了 $\phi^1_{p_c,q}$，这是带簇权重 $q$、有线边界的随机簇测度（random-cluster measure）记号，不是前文一直研究的 $\PP_p$，而本讲义此处没有定义它或给出 $q$ 的适用范围。\textbf{仅凭本节已证明的伯努利 RSW，不能宣称已证明任意 $q$ 的版本。}在 $q=1$ 时随机簇模型退化为独立键渗流，可用 $\PP_{1/2}$ 表述本节能够推出的结论。
+
+在固定光滑域中，选一条从弧 $(ab)$ 内部到弧 $(cd)$ 内部的走廊，避开其他两条边弧。用有限串具有正宽度、固定长宽比的重叠矩形覆盖走廊，并在端点处用边界坐标邻域构造接触目标弧的短连接区。光滑性使这些邻域在足够细网格下保持非退化；转弯和重叠处再加横向穿越以迫使相邻路径相交。有限次 RSW 下界与 Harris 拼接便给出只依赖域和四点的正数。
+
+这里取 $0<\delta\le\delta_0$，保证四个离散标记点仍不同、连接区域存在；原文“所有 $\delta>0$”不能无条件成立，过粗网格可能使图为空或四点重合。连通且补集连通也不自动保证格点图的边界是一条无自触的简单路径；严谨离散化应使用外边界轮廓或附加适当的边界正则性约定。这些是定义条件，而不是 RSW 可以替代的部分。
+
+\subsection{习题33：有限尺度判据与指数衰减的二分性}
+\source{第24页 Exercise 33}
+本题仍讨论独立伯努利模型，设底层平面周期格具有 $\pi/2$ 对称性。按原文定义
+\[
+ u_n=\PP_p(H(n,2n)),
+\]
+这里是\emph{容易方向}的穿越概率。
+
+第一问利用题目给出的五个矩形作确定性路径分类。若一条路径横穿 $[0,n]\times[0,4n]$，它或者在三个高度为 $2n$ 的重叠竖长方形之一中已完成水平穿越；或者从一个窗口走到另一个窗口时，穿过中间水平条带，给出第四、第五矩形之一的竖直穿越。每一种事件经平移或 $\pi/2$ 旋转，其概率均至多 $u_n$。因此
+\[
+ \PP_p(H(n,4n))\le5u_n.
+\]
+第二问将 $[0,2n]\times[0,4n]$ 的左右穿越分别截成左、右两个半矩形的水平穿越；去掉位于共用边界上、对穿越无关的边，两事件依赖不交边集。因此在方格模型中
+\[
+ u_{2n}\le\PP_p(H(n,4n))^2\le25u_n^2.
+\]
+一般嵌入格需相应处理边界边与有界网格偏移，不能无条件把任意穿过分割线的长边忽略。
+
+若 $25u_{n_0}=a<1$，归纳得到
+\[
+ u_{2^kn_0}\le\frac1{25}a^{2^k}.
+\]
+要从二进尺度推广到一般 $N$，取 $m=2^kn_0\le N<2m$。一次 $H(N,2N)$ 穿越必给出 $H(m,2N)$，后者包含在高度放大的 $H(m,4m)$ 中，故 $u_N\le5u_m$，从而指数衰减。原点连接到远距离时，沿某一方向必须穿过一个宽度与该距离同阶、长宽比有界的条带；用同样的有限窗口分解便得到半径指数衰减，记为 $(\mathrm{EXP}_p)$。
+
+所以每个参数要么所有 $u_n\ge1/25$，要么满足 $(\mathrm{EXP}_p)$。在临界参数，不能出现某个 $u_{n_0}(p_c)<1/25$：有限边事件的概率连续，使这个严格不等式在某个 $p>p_c$ 仍成立，继而推出超临界指数衰减，与 $\theta(p)>0$ 矛盾。因此临界处所有尺度的容易方向穿越概率都有统一正下界。它尚不等于困难方向的完整 RSW 下界。
+
+\subsection{习题34：单臂延伸、两点函数及准乘性}
+\source{第24页 Exercise 34}
+本题用到 RSW 的一个常用推论：固定倍数的环带中，有概率至少为常数 $c>0$ 出现包围内盒的开放回路。把环带分成若干重叠长条，要求适当方向的穿越并用 Harris 拼接即可得到。回路使从内向外穿过环带的路径必与它相交，因而成为连接不同随机端点的工具。
+
+\textbf{第一问：单臂延伸。}在尺度 $n/2$ 与 $n$ 之间放一条开放回路，再要求一条从内侧延伸到尺度 $2n$ 的固定形状走廊穿越。原点连到半径 $n$ 的路径必碰回路，走廊路径也必碰回路，于是连接被延长到 $2n$。新增的有限组穿越概率由 RSW 统一控制，所有事件递增，所以
+\[
+ \pi(2n)\ge c\pi(n),\qquad\pi(n)\le c^{-1}\pi(2n).
+\]
+几何上可将回路放在半径 $n/2$ 到 $3n/4$ 之间，使走廊起于内侧、终于外侧；有限小尺度调整常数。
+
+\textbf{第二问：两点连接与两份单臂。}取 $\|x\|_\infty=n$。若 $0\conn x$，连接路径在以 $0$ 和 $x$ 为中心、半径约 $n/3$ 的两个不交盒子中各产生一条开放臂。独立性或 BK 给出
+\[
+ \PP_{1/2}(0\conn x)\le\pi(\lfloor n/3\rfloor)^2\le C\pi(n)^2,
+\]
+最后用第一问的固定倍数尺度比较。
+
+反过来，要求两点各有一条到尺度 $n$ 的臂，在两点附近各放一条尺度为 $n$ 的固定小比例环带回路，再用有限条 RSW 走廊把两条回路连接。每条臂必碰自己的回路，走廊又碰两条回路，于是两点相连。Harris 给出
+\[
+ c\pi(n)^2\le\PP_{1/2}(0\conn x)\le C\pi(n)^2.
+\]
+常数与 $x$ 的方向无关，因为 $\|x\|_\infty=n$ 保证两个中心的相对位置位于一个固定尺度的有界几何范围，可用有界数量的横、竖走廊连接。
+
+\textbf{第三问：准乘性（quasi-multiplicativity）。}令
+\[
+ a(n,N)=\PP_{1/2}(\Lambda_n\conn\partial\Lambda_N),\qquad N\ge2n.
+\]
+可把连接截在最后离开内盒的位置，故此事件由环带及其边界的边决定。原点到外边界的路径能在首次到达 $\partial\Lambda_n$ 处分成两组不交见证，BK 得到
+\[
+ \pi(N)\le\pi(n)a(n,N).
+\]
+另一方向，要求原点连到 $\partial\Lambda_{2n}$，要求内盒到外盒的环带连接，并要求在 $\Lambda_{2n}\setminus\Lambda_n$ 的中间部分有开放回路。两条连接均穿过这条回路，因而拼成原点到外盒的连接。Harris 与第一问给出
+\[
+ \pi(N)\ge c\pi(2n)a(n,N)\ge c'\pi(n)a(n,N).
+\]
+因此
+\[
+ \frac{\pi(N)}{\pi(n)}\le a(n,N)
+ \le C\frac{\pi(N)}{\pi(n)}.
+\]
+这里的“准”表示只在乘法常数范围内分解，不能将两个尺度的连接概率写成精确乘积。
+
+\subsection{习题35：三臂思想及原题缺失的步骤}
+\source{第24页 Exercise 35}
+第1问原文在 ``show that the probability that ...'' 后没有写要证明的概率估计，是一个缺句。自然的目标是：下方矩形有原图水平开放穿越、上方矩形有对偶水平开放穿越的联合概率，有与 $n$ 无关的正下界。两块区域分离时，它们对应不交的原边坐标集；由 RSW 及独立性即可得到正下界。必要时略移边界以去掉共用边。
+
+第2问希望由此改进单臂下界为 $\pi(n)\ge cn^{-1/3}$。其背后的标准路线是三臂估计：用两种颜色的分隔界面产生两个原图开放臂和一个对偶开放臂，再通过至多 $O(n)$ 个候选位置的并集界，得到
+\[
+ c\le Cn\,\pi(n)^3.
+\]
+这里混合开放与关闭见证，不能只使用递增事件版 BK；需要一般事件版 Reimer 不等式，或另行探索来恢复独立性。对偶单臂与原图单臂可经平移及固定尺度比较统一控制。
+
+但这个路线包含一个实质的几何引理：必须证明所选界面在指定的 $O(n)$ 个位置之一产生三条具有足够长度、且对应原边坐标不交的臂。仅说“某簇的上边界”并不自动保证两个开放臂，因为边界上可能有悬挂枝。若只在整个面积为 $O(n^2)$ 的矩形中随意找三臂点，并集界只会给不同的指数，不能偷换为 $O(n)$。
+
+\calnote{原文引用 Exercise 13，但那题只要求给出 BK 严格不等式的例子，并不提供这里的三臂几何构造；至少这个引用不足以支持所需推导。本文说明目标估计及概率部分的逻辑，但不把未在原题中明确的界面引理当成已证明，也不把它混入推论4.7的完整证明。}
+
+\subsection{习题36：仅有对称性和FKG时的弱RSW扩展}
+\source{第24--25页 Exercise 36}
+本题将独立伯努利测度换成一般测度 $\mu$，只假设它对方格的图自同构不变、满足 FKG，并有 $\inf_n\mu(H(n,n))>0$。目标为
+\[
+ \limsup_{n\to\infty}\mu(H(3n,n))>0.
+\]
+这比“所有尺度一致下界”弱：只需存在无穷多个尺度有统一正下界。不能直接套用前面最右穿越探索证明，因为一般相关测度在探索后，未探索区不再保持原来的独立乘积分布。
+
+第1问考虑左边连接到右上角的事件 $E_n$。如果角点连接在无穷多尺度上有正下界，可利用平移、反射的若干副本，让这些连接在共同角点或交叉区域接合，再用 FKG，得到长矩形穿越。这一步解释了为何后面可以专门研究角点连接趋零的情形。
+
+第2问定义从左边连到右侧一段区间的事件 $F_n(\alpha,\beta)$，以及
+\[
+ h_n(\alpha)=\mu(F_n(0,\alpha))-\mu(F_n(\alpha,n)).
+\]
+当 $\alpha$ 增大，第一段扩大，第二段缩小，所以 $h_n$ 单调不减。全右边穿越的正下界与上下反射对称给出连接到右上半边的正下界；减去右上角单点连接概率后，在角点连接趋零的假设下，得到 $h_n(n)\ge c_0>0$，至少对所有充分大的 $n$ 成立。原文写“所有 $n$”需要另外处理有限小尺度，不能仅由一个渐近假设推出。
+
+第3--4问按 $h_n(n/2)$ 的大小分类。当上、下目标区间的连接都保有正概率时，用反射与 FKG 拼出跨越；否则定义概率差跨过阈值的位置
+\[
+ \alpha_n=\inf\{\alpha:h_n(\alpha)>c_0/2\}.
+\]
+这一位置提供两类连接的平衡，用来构造同时碰到左右两侧各两个目标段的簇事件 $X_n$。离散格点上还要控制阈值位置的一步跳跃：$\alpha$ 每次移动一个顶点，概率差的增量受连接到该单点的事件控制；角点/单点估计正是为了使此步骤可用。
+
+\calnote{第4问的定义中 $h(\alpha)$ 应为 $h_n(\alpha)$；最后写 $\mu[X_n(\alpha)]\ge c_1$ 时必须说明所取的 $\alpha$，通常是选定的 $\alpha_n$ 或满足同类平衡条件的值，而不是所有任意 $\alpha$。当 $\alpha=n$ 时目标段退化成角点，任意统一下界并不由当前假设自动成立。分情况时也要给等号 $h_n(n/2)=c_0/2$ 指定归属。}
+
+第5--6问试图找到无穷多个满足 $\alpha_n<2\alpha_{2n}/3$ 的尺度，再利用这些尺度的四段连接事件拼出 $H(8n/3,2n)$。后一长宽比为 $4/3>1$，若它在无穷多个尺度上有统一下界，就可用前述有限次矩形拼接得到目标长宽比 $3$ 的上极限下界。
+
+这里的尺度选择和四段连接拼接是本习题最重要的额外几何论证；不能只从数列满足 $0\le\alpha_n\le n$ 就推出第5问，也不能把第4问的四段连接事件直接当成一个完整矩形穿越。以上按题序解释各步骤的目的、可直接证明的概率事实与原文记号问题；未把这些额外几何引理写成已经完成的证明。本题说明独立探索方法之外还可以发展更一般的 FKG 拼接理论，不影响前面独立方格模型中定理4.5--4.6的完整证明。
+
+\clearpage
+\subsection{第4.2节校读索引与主要结论}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+原文位置 & 修正或需补充的说明\\
+\midrule
+\endhead
+定理4.5之后 & 困难方向应为 $[0,\rho n]\times[0,n]$ 的水平穿越；拼接概率要计入重叠正方形因子及事件数。\\
+定理4.6证明开头 & 水平穿越定义与最右侧竖直探索混用；本文统一改为 $A=V(S)$，$B,B'$ 使用竖直穿越，最后用 $H(S)$ 接合。\\
+条件探索步骤 & 固定最右侧路径本身及其右侧信息，未探索区域在左侧；原文 above 应改为右侧。\\
+四分之一下界 & 对固定镜像分隔曲线，用大正方形穿越、反射和并集界得到；镜像曲线无需在真实构型中开放。\\
+$B'$ 的区域 & 自洽修正版为 $[0,2n]\times[-n,n]$，保证所有连接位于 $R$；原文 $[0,2n]^2$ 不满足。\\
+推论4.7、式(4.4) & 不同尺度独立须落实到不交的边集；取整先带来常数，再缩小指数处理全部小尺度。\\
+习题32 & 随机簇测度 $\phi^1_{p_c,q}$ 未在本节定义；伯努利解释对应 $q=1$，网格须充分细并指定合法边界近似。\\
+习题35 & 第1问缺少要证明的估计；第2问需额外的三臂界面引理，Exercise 13 的引用不能替代它。\\
+习题36 & $h$ 应带下标；阈值位置、离散跳跃、适用的 $\alpha$ 和等号情形须明确；尺度选择与几何拼接仍需额外证明。\\
+\bottomrule
+\end{longtable}
+本节已建立的核心结论是固定长宽比的双边穿越界，以及由独立环带阻断得到的单臂多项式上界。RSW还提供开放回路和固定形状走廊，使随机路径能够以统一正概率接合，从而得到单臂尺度比较、两点函数比较和准乘性。对于一般相关测度或未定义的随机簇模型，不能自动搬用独立探索论证，必须另行检查所需假设。
+\clearpage
+\fancyhead[R]{\small 第4.3节：共形不变性}
+\section{第4.3节：二维渗流的共形不变性}
+\source{第25--28页，Conformal invariance of two-dimensional percolation}
+
+本节要说明一个非常具体的事实：当格距趋于零时，临界渗流的穿越概率由区域的共形形状决定。证明的桥梁是一个取复数值的离散可观测量：先用有限构型的计数恒等式证明它满足离散积分关系，再用 RSW 得到紧性，最后通过复分析识别极限。本节从这里开始\textbf{改用三角格上的点渗流}；前两节的方格键渗流结论不能不经检查就全部搬过来。
+
+下文按原文顺序介绍定理4.8、环模型表示、引理4.10的两个证明、注记4.11--4.12、定理证明以及最后的引理4.13。对于原文略去的边界技术，会明确给出所需补充命题及论证思路，不把内部紧性误当成已经证明了边界收敛。
+
+\subsection{从穿越概率到共形不变性}
+\source{第25页第4.3节开头}
+设 $\Omega\subset\mathbb C$ 是 Jordan 区域，即边界是一条简单闭曲线的有界区域；$a,b,c,d$ 是沿边界逆时针排列的四个互异点。带标记区域
+\[
+ (\Omega,a,b,c,d)
+\]
+称为\textbf{拓扑矩形}（topological rectangle）。它不需要有直线边或直角：“四条边”只是四段边界弧 $(ab),(bc),(cd),(da)$。考虑格距为 $\delta$ 的离散近似，记
+\[
+ C_\delta(\Omega,a,b,c,d)
+ =\PP_{1/2}[(a_\delta b_\delta)
+       \mathrel{\mathop{\conn}\limits^{\Omega_\delta}}
+       (c_\delta d_\delta)].
+\]
+这里的路径由相邻开放顶点组成，并且必须留在离散区域内。
+
+所谓\textbf{缩放极限中的共形不变性}（conformal invariance in the scaling limit），是说上述概率在 $\delta\downarrow0$ 时有极限，并且若共形双射 $f:\Omega\to\Omega'$ 将四个标记点依次送到 $a',b',c',d'$，则两个带标记区域的极限穿越概率相等。有限格距时，任意共形映射通常不会把格子送到同一个格子，因而这里并不是一个有限图上的精确对称性。
+
+讲义先介绍数值研究与 Cardy 的预测，再陈述 Smirnov 在2001年对临界三角格点渗流的证明。这里不需要先掌握物理中的共形场论：本节将 Cardy 公式写成一个等边三角形上的线性坐标公式。
+
+\subsection{离散区域、六边形着色与定理4.8}
+\source{第25页模型定义与 Theorem 4.8}
+令 $\mathbb H$ 为蜂窝格（hexagonal/honeycomb lattice），$\mathbb T=\mathbb H^*$ 为其对偶三角格。三角格顶点与蜂窝格六边形面一一对应。因此三角格点渗流等价于：每个六边形独立地以概率 $p$ 染黑、以概率 $1-p$ 染白，开放连接就是相邻黑六边形的连接。本节取临界参数 $p=1/2$。三角格点渗流也有 RSW 定理；这是本节使用的模型输入，不能仅以此前已证明方格情形为由省略模型差异。
+
+讲义用三角格上的自避多边形切出有限蜂窝格区域，边界标记取在被切边的中点，称为\textbf{中边点}（mid-edge）。后面允许路径在一条边的中点结束，可把边分成两条半边来理解；这使“在边界结束”和“内部顶点度数为偶数”相容。
+
+令
+\[
+ j=e^{2\pi i/3},\qquad j^3=1,\qquad 1+j+j^2=0,
+\]
+并以 $\mathcal T$ 表示顶点为 $1,j,j^2$ 的等边三角形内部。注意 $\mathbb T$ 表示格子，$\mathcal T$ 表示目标区域，二者不同。
+
+\textbf{定理4.8（Smirnov）。}设带标记离散区域
+$(\Omega_\delta,a_\delta,b_\delta,c_\delta,d_\delta)$
+以适当的带边界标记的 Carath\'eodory 意义收敛于
+$(\Omega,a,b,c,d)$。令 $\varphi:\Omega\to\mathcal T$ 为满足
+\[
+ \varphi(a)=1,\qquad \varphi(b)=j,\qquad \varphi(c)=j^2
+\]
+的共形映射，边界值按连续延拓理解。若
+\[
+ \varphi(d)=x+j^2(1-x),
+\]
+则
+\[
+ \lim_{\delta\downarrow0}
+ \PP_{1/2}[(a_\delta b_\delta)
+ \mathrel{\mathop{\conn}\limits^{\Omega_\delta}}
+ (c_\delta d_\delta)]=x.
+\]
+
+为什么有这样的 $x$？因为 $d$ 在弧 $(ca)$ 上，$\varphi(d)$ 在三角形边 $(j^2,1)$ 上，故唯一写成以上凸组合，且 $0<x<1$。等价地，
+\[
+ x=\frac{|\varphi(d)-j^2|}{|1-j^2|}.
+\]
+它是\textbf{目标三角形边上的比例坐标}，不是原区域中 $d$ 的横坐标。若区域本来就是目标三角形且标记取三个顶点，$d$ 取第三条边的中点，则极限穿越概率就是 $1/2$。
+
+Carath\'eodory 收敛的核心是从区域内部观察到的共形结构收敛，不能简单等同于边界点坐标收敛。这里还需要标记点以相应的边界素端（prime end）意义正确收敛。Jordan 区域的素端可与边界点对应，但任意有细长裂缝的离散近似仍需控制边界接近方式。下文的边界讨论正是为了说明这一技术条件的作用。
+
+\subsection{从着色到环构型：为何出现\texorpdfstring{$2^N$}{二的 N 次方}}
+\source{第26页开头，loop O(1) model}
+先把区域外的六边形全部固定为白色。在每一对异色相邻六边形之间画出公共蜂窝格边，得到颜色界面。在蜂窝格内部，每个顶点恰有三条边；绕这个顶点一圈，颜色变化的次数必为偶数，因此被画出的边数只能为 $0$ 或 $2$。所以这些界面形成互不相交的简单闭环。
+
+反过来，给定这样的闭环族，从外面的白色出发，每穿过一条环就翻转一次颜色，即可唯一恢复内部各面的颜色。嵌套的环没有问题，颜色由环包围的奇偶性决定。因此
+\[
+ \{\text{内部六边形的黑白着色}\}
+ \longleftrightarrow \mathcal E^{\varnothing}_\Omega
+\]
+是双射。这里 $\mathcal E^{\varnothing}_\Omega$ 是所有偶子图组成的集合，$N$ 是内部六边形数，于是
+\[
+ |\mathcal E^{\varnothing}_\Omega|=2^N.
+\]
+在 $p=1/2$ 时每种着色的概率都是 $2^{-N}$，所以对应的环构型均匀分布。这是这里的 loop $O(1)$ 表示；关键是环的权重为 $1$，此处也没有额外的边数惩罚。
+
+进一步允许若干中边点为路径端点。$\mathcal E^{uv}_\Omega$ 表示若干闭环加一条 $u$ 到 $v$ 的自避路径；$\mathcal E^{uv,rs}_\Omega$ 表示若干闭环加两条分别连接 $u,v$ 和 $r,s$ 的自避路径。路径与路径、路径与环均不相交。用半边表示后，指定端点是奇度点，其余顶点仍为偶度。由于内部顶点度数最多为三，偶度要求排除了分叉及四路交叉。
+
+\subsection{三点可观测量与注记4.9}
+\source{第26页可观测量定义及 Remark 4.9}
+固定边界点 $a,b,c$，对另一个中边点 $z$ 定义
+\[
+ \begin{split}
+ F_a(z)&=2^{-N}|\mathcal E^{az,bc}_\Omega|,\\
+ F_b(z)&=2^{-N}|\mathcal E^{bz,ca}_\Omega|,\\
+ F_c(z)&=2^{-N}|\mathcal E^{cz,ab}_\Omega|,
+ \end{split}
+ \qquad F(z)=F_a(z)+jF_b(z)+j^2F_c(z).
+\]
+前三个数分别记录四个端点的三种配对；$F$ 用三角形三个顶点为它们赋予复权重。讲义称其为带三个标记点的\textbf{副费米子可观测量}（parafermionic observable）。名称不影响下面的有限图计算。
+
+为什么 $F_a+F_b+F_c=1$？先把三个构型集作不交并，记为 $\mathcal U$。这是具有端点集 $\{a,b,c,z\}$ 的所有构型，因为四个端点必须两两配对。固定其中一个 $\eta_0$，考虑
+\[
+ \eta\longmapsto\eta\mathbin\triangle\eta_0,
+\]
+其中 $\triangle$ 为边集对称差：只保留恰好出现在两个集合之一中的半边。顶点度数的奇偶性相加时，四个奇端点全部抵消，故结果是偶子图。反过来，偶子图与 $\eta_0$ 作对称差就恢复四个端点，且由于度数约束，必为 $\mathcal U$ 中的构型。同一操作做两次恢复原图，因此是双射。于是
+\[
+ |\mathcal U|=|\mathcal E^{\varnothing}_\Omega|=2^N,
+ \qquad F_a(z)+F_b(z)+F_c(z)=1.
+\]
+特别地 $0\le F_a,F_b,F_c\le1$，且
+\[
+ F(z)\in\overline{\mathcal T}.
+\]
+这些数就是 $F(z)$ 的三个重心坐标（barycentric coordinates）。这提供了统一有界性，也把概率与目标三角形联系起来。此时首先得到的是计数归一化；对内部 $z$，不要直接把 $F_a(z)$ 当成普通自由边界条件下的一个黑色穿越事件，后面注记4.12才给出合适的界面解释。$z=a,b,c$ 时端点重合，需用退化端点约定或边界极限解释，不能直接照搬四端点互异的定义。
+
+\subsection{引理4.10：离散解析关系及第一个证明}
+\source{第26页 Lemma 4.10、式(4.6)--(4.8)}
+取一个内部蜂窝格顶点 $v$，其周围三个中边点按逆时针依次为 $p,q,r$。这些字母此处表示平面上的点，不表示渗流参数。引理断言
+\begin{equation}
+ (p-v)F(p)+(q-v)F(q)+(r-v)F(r)=0.
+ \tag{讲义4.6}
+\end{equation}
+把平面看作复平面，令 $t=p-v$，则
+\[
+ q-v=jt,\qquad r-v=j^2t.
+\]
+证明的目标就是找到构型之间的配对，使三个旋转权重相消。
+
+\textbf{第一步：固定一条 $b$ 到 $c$ 的路径 $\gamma$。}
+在 $\mathcal E^{az,bc}_\Omega$ 和 $\mathcal E^{bc}_\Omega$ 中，都只数那条 $b$--$c$ 路径恰好为 $\gamma$ 的构型，用 $[\gamma]$ 表示这种限制。如果在删去 $\gamma$ 后，$a$ 与 $z$ 已不能连接，第一个集合为空。否则固定一条避开 $\gamma$ 的 $a$--$z$ 路径 $\psi$，则
+\[
+ \eta\longmapsto\eta\mathbin\triangle\psi
+\]
+消去或加入端点 $a,z$，而不改变 $\gamma$。即使 $\psi$ 与原有环或 $a$--$z$ 路径有交叠，奇偶度数仍保证结果合法；不能把这个操作误解为只允许“直接添加一条完全避开所有环的路径”。它是自逆双射，故
+\begin{equation}
+ |\mathcal E^{az,bc}_\Omega[\gamma]|=
+ \begin{cases}
+ 0,&\text{不存在避开 $\gamma$ 的 $a$--$z$ 路径},\\
+ |\mathcal E^{bc}_\Omega[\gamma]|,&\text{存在这样的路径}.
+ \end{cases}
+ \tag{讲义4.7}
+\end{equation}
+
+\textbf{第二步：消去不经过 $v$ 的 $\gamma$。}
+若 $\gamma$ 不经过 $v$，则 $p,q,r$ 可以通过 $v$ 在其补图中相连。因此它们要么全都能在避开 $\gamma$ 时连到 $a$，要么全都不能。由上式，它们对 $F_a$ 的贡献相同；乘上 $p-v,q-v,r-v$ 再相加，因 $1+j+j^2=0$ 而抵消。
+
+令 $T_a(p)$ 为 $2^{-N}$ 乘以以下构型数：构型属于 $\mathcal E^{ap,bc}_\Omega$，且其 $b$--$c$ 路径经过 $v$。同样定义其余 $T$。于是只剩
+\[
+ \sum_{s\in\{p,q,r\}}(s-v)F_a(s)
+ =\sum_{s\in\{p,q,r\}}(s-v)T_a(s).
+\]
+
+\calnote{原文这里说 $\gamma$ 同时把 $p,q,r$ ``from $v$'' 分开，应改为 ``from $a$''；它们正是通过 $v$ 连在一起的。随后 ``$T_a(p)$ if equal'' 中 if 应为 is，集合中的 $z$ 应具体取 $p$。}
+
+\textbf{第三步：把剩余构型局部重新接线。}
+在计入 $T_a(p)$ 的构型中，$a$--$p$ 路径从 $p$ 的外侧到达 $p$，而 $b$--$c$ 路径经 $q,v,r$ 通过 $v$。加入半边 $pv$、分别删除 $qv$ 或 $rv$，就把端点移到 $q$ 或 $r$，并改变它与哪个边界点配对。由边界 $a,b,c$ 与局部 $p,q,r$ 的逆时针次序及路径不交性，得到配对
+\[
+ (ap,bc)\longleftrightarrow(bq,ca)
+ \longleftrightarrow(cr,ab).
+\]
+三个构型外部完全一样，局部操作可逆，所以
+\[
+ T_a(p)=T_b(q)=T_c(r).
+\]
+将共同的数记为 $T$，则这组对式(4.6)的贡献为
+\[
+ tT+j(jt)T+j^2(j^2t)T
+ =tT(1+j^2+j)=0.
+\]
+对另外两组循环指标 $(b,p),(c,q),(a,r)$ 以及
+$(c,p),(a,q),(b,r)$ 做同样计算，所有剩余项都消去，引理得证。
+
+\calnote{原文说“任意 $\mathcal E^{ap,bc}_\Omega$ 构型”都有上述局部双射，范围过大；这里必须限定 $b$--$c$ 路径经过 $v$，即正在计数的 $T_a(p)$ 类构型。}
+
+\subsection{引理4.10的第二个证明：三元组相消}
+\source{第27页 Proof (number 2)}
+这一证明直接把式(4.6)展开成所有带端点构型的贡献。若构型 $\omega$ 的活动端点是 $z\in\{p,q,r\}$，定义
+\[
+ c(\omega)=2^{-N}\tau(\omega)(z-v),\qquad
+ \tau(\omega)=
+ \begin{cases}
+ 1,&z\text{ 与 }a\text{ 配对},\\
+ j,&z\text{ 与 }b\text{ 配对},\\
+ j^2,&z\text{ 与 }c\text{ 配对}.
+ \end{cases}
+\]
+把只在 $v$ 邻近半边上有差异的构型组织成三元组。选择其中活动端点在 $p$、且半边 $pv$ 未被占用的代表；需要时循环重命名 $p,q,r$。分三类。
+
+\begin{enumerate}
+\item \textbf{$v$ 周围没有占用的边。}分别加入 $pv,vq$，或加入 $pv,vr$，将终点从 $p$ 延长到 $q$ 或 $r$。与终点配对的边界点没变，所以 $\tau$ 不变；几何向量依次为 $t,jt,j^2t$，三项之和为零。
+\item \textbf{一条环经过 $v$。}环占用 $qv,vr$。加入 $pv$ 并删除 $qv$，或加入 $pv$ 并删除 $rv$，将环切开接入原有路径，终点分别变为 $q,r$。终点所对应的边界点仍不变，因此仍按 $1,j,j^2$ 相消。
+\item \textbf{另一条边界到边界的路径经过 $v$。}同样加 $pv$、删去 $qv$ 或 $rv$，这次会重新配对四个端点。设原权重为 $\tau$，另外两个权重是 $j\tau,j^2\tau$，故贡献分别为
+\[
+ 2^{-N}\tau t,\qquad
+ 2^{-N}(j\tau)(jt),\qquad
+ 2^{-N}(j^2\tau)(j^2t),
+\]
+其和仍为零。
+\end{enumerate}
+若从一个端点经 $v$ 离开的构型开始，反向执行相同操作即可找到上述代表。固定 $v$ 外部的连接后，局部三种延续形成同一个三元组，操作可逆，因此没有漏项或重复计数。这解释了原文最后一句“每个构型都在某个三元组中”的必要性：仅找出若干相消的例子还不足以证明总和为零。
+
+\subsection{注记4.11：从局部恒等式到闭路积分为零}
+\source{第27页 Remark 4.11，式(4.9)}
+取对偶三角格上的闭合格路
+$\zeta=(\zeta_0,\ldots,\zeta_m)$，其中 $\zeta_m=\zeta_0$。定义离散积分
+\begin{equation}
+ \oint_\zeta F(z)\,dz
+ :=\sum_{i=0}^{m-1}
+ F\left(\frac{\zeta_i+\zeta_{i+1}}2\right)
+ (\zeta_{i+1}-\zeta_i).
+ \tag{讲义4.9}
+\end{equation}
+每条对偶边横穿一条蜂窝格边，两者的交点正是共同的中点，故这里 $F$ 的取值位置与此前一致。
+
+蜂窝格顶点 $v$ 对应一个基本对偶三角形。沿其边界同向行进时，三条边向量是 $p-v,q-v,r-v$ 乘以同一个非零复常数，因而式(4.6)等价于这个小三角形上的离散积分为零。把区域内一条简单闭合格路围出的所有基本三角形相加，内部边被相反方向各算一次，恰好抵消，只留下外边界，于是
+\[
+ \oint_\zeta F(z)\,dz=0.
+\]
+一般闭合格路可分解为简单闭路。这一步使用了区域无洞且轮廓连同内部落在可使用局部恒等式的范围内；不能把越出离散区域的任意轮廓也包括进来。
+
+这就是本证明需要的\textbf{离散全纯性}（discrete holomorphicity）。它不表示对有限格距的 $F$ 作线性插值后已经成为通常意义的全纯函数；全纯性是在取极限后用 Morera 定理得到的。
+
+\subsection{注记4.12：可观测量的界面概率解释}
+\source{第27页 Remark 4.12，结合第28页引理证明中的说明}
+对式(4.7)按所有 $b$--$c$ 路径 $\gamma$ 求和，得到
+\[
+ F_a(z)=2^{-N}\#\{\eta\in\mathcal E^{bc}_\Omega:
+      \gamma(\eta)\text{ 不把 }a\text{ 与 }z\text{ 分开}\}.
+\]
+这里“不分开”指存在一条避开 $\gamma$ 的格路径连接 $a,z$，\textbf{这条辅助路径并不要求是黑色开放路径}。
+
+固定任意一条 $b$--$c$ 路径并作对称差，和前面的奇偶性论证一样可知
+$|\mathcal E^{bc}_\Omega|=2^N$。因此右侧真是均匀单路径加环模型中的概率。它也可用着色实现：把边界外弧 $(bc)$ 一侧固定为黑色，互补弧 $(cb)$ 一侧固定为白色，内部六边形仍独立公平着色。这称为 Dobrushin 边界条件。两种外部颜色的接缝产生一条 $b$ 到 $c$ 的探索界面 $\gamma$，其余界面为环。记这种界面分布为 $Q_\Omega^{bc}$，就有
+\[
+ F_a(z)=Q_\Omega^{bc}[\gamma\text{ 不把 }a\text{ 与 }z\text{ 分开}].
+\]
+讲义将它记为 $G_a(z)$，所以注记的结论是 $F_a=G_a$。本质上，它把“不容易估计的带四个端点计数”换成了“单条随机界面位于点的哪一侧”，为最后的连续性估计做准备。
+
+\subsection{定理4.8的证明：先确定离散边界值}
+\source{第27页 Proof of Theorem 4.8 开头}
+在格距为 $\delta$ 的区域定义 $F_a^\delta,F_b^\delta,F_c^\delta,F^\delta$，并在小网格单元内作凸插值。重心系数非负且和为 $1$，所以插值后仍有
+\[
+ F^\delta(\Omega_\delta)\subset\overline{\mathcal T}.
+\]
+接着利用平面路径不能交叉这一拓扑事实。如果 $z\in(c_\delta a_\delta)$，则边界上的 $b_\delta,z$ 与 $c_\delta,a_\delta$ 两对端点交错，无法以两条不相交路径分别连接，故 $F_b^\delta(z)=0$。循环更换字母，得到
+\[
+ \begin{array}{c|c|c}
+ z\text{ 所在边界弧}&\text{为零的坐标}&F^\delta(z)\text{ 所在边}\\ \hline
+ (a_\delta b_\delta)&F_c^\delta(z)=0&[1,j]\\
+ (b_\delta c_\delta)&F_a^\delta(z)=0&[j,j^2]\\
+ (c_\delta a_\delta)&F_b^\delta(z)=0&[j^2,1]
+ \end{array}
+\]
+在标记点处按自然端点约定得到 $1,j,j^2$，也可由随后边界控制中的极限来确定。
+
+在弧 $(c_\delta a_\delta)$ 上，着色与界面配对的平面对偶关系还给出
+\[
+ F_a^\delta(z)
+ =\PP_{1/2}[(a_\delta b_\delta)
+ \mathrel{\mathop{\conn}\limits^{\Omega_\delta}}
+ (c_\delta z)]
+ =1-F_c^\delta(z).
+\]
+具体地，在上述黑白边界条件下，$b_\delta$--$c_\delta$ 探索线若把 $z$ 留在 $a_\delta$ 同侧，就对应内部黑色簇从 $(a_\delta b_\delta)$ 接到 $(c_\delta z)$；另一种配对则对应阻断该穿越的白色分隔。两种情形互斥且穷尽，剩下的交错配对被平面性禁止。外部固定颜色是读出界面的工具，穿越事件本身仍要求路径在内部。
+
+\calnote{原文说“对 $z\in(c_\delta a_\delta)$”，但概率右侧仍写固定的 $(c_\delta d_\delta)$，是明确的变量笔误。应把 $d_\delta$ 改为 $z$，或者直接把整句话限定为 $z=d_\delta$。否则左侧随 $z$ 改变、右侧却固定，显然不可能普遍成立。}
+
+\subsection{取极限、使用 Morera 定理，以及边界上的技术补充}
+\source{第27--28页定理4.8证明中段}
+引理4.13将证明：任取 $\delta_n\downarrow0$，都能选出子列，使
+\[
+ F^{\delta_{n_k}}\longrightarrow F
+ \quad\text{在 }\Omega\text{ 的每个紧子集上一致收敛}.
+\]
+这个结论称为局部一致预紧性（precompactness）。它先保证存在极限候选，并没有立即确定候选是什么。
+
+取内部的分段光滑简单闭曲线，例如一个闭三角形的边界。用对偶格上的闭合多边形逼近它，可以让这些格路都落在同一个内部紧集，长度一致有界。格路积分恒为零；结合局部一致收敛及连续性控制，将离散黎曼和传到极限，得到
+\[
+ \oint_\zeta F(z)\,dz=0.
+\]
+用连续函数在细分小段上的振幅控制，可处理格路的小幅锯齿；只知道曲线位置接近而没有长度控制是不够的。因为 $F$ 连续且每个内部三角形上的积分为零，Morera 定理推出 $F$ 在 $\Omega$ 内全纯。
+
+\textbf{此处还差什么？}局部一致收敛只控制离边界有正距离的紧集；$d_\delta$ 在边界上，不能直接代入该收敛。原文在此直接传递边界值，省略了一项边界估计。为了完成证明，需要如下补充。
+
+\textbf{边界控制命题（此处作为标准补充输入）。}在上述 Jordan 区域及带标记边界近似条件下，任一局部一致子列极限 $F$ 连续延拓到边界，满足
+\[
+ \begin{gathered}
+ F((ab))\subset[1,j],\qquad F((bc))\subset[j,j^2],
+ \qquad F((ca))\subset[j^2,1],\\
+ F(a)=1,\qquad F(b)=j,\qquad F(c)=j^2,
+ \qquad F^{\delta_{n_k}}(d_{\delta_{n_k}})\to F(d).
+ \end{gathered}
+\]
+一般表述可在素端边界上进行。它不要求任意粗糙 Jordan 边界上都存在一个统一的欧氏 H\"older 常数。
+
+该命题的概率机制仍来自 RSW：用横截线（crosscut，即内部的一条简单弧，其两端位于边界）隔出某个边界点的小邻域。如果界面对邻域内的两个点作不同的分隔，或在本应禁止的配对方向上留下显著概率，就必须跨过从小邻域到远处的多层分隔区域。RSW 提供黑色或白色阻断路径，多尺度迭代使这种概率趋于零。在普通边界弧上，这控制相应坐标及邻近点的振幅；在标记点两侧，则同时使用相邻两条弧上的零坐标，迫使极限落到它们对应三角形边的共同顶点。
+
+对不光滑区域，应先固定连续区域中的横截线及相应邻域，利用带标记 Carath\'eodory 收敛转到足够细的离散区域，最后再收缩邻域。不能简单假定边界点附近始终容纳一个固定形状的半圆或半平面。本段说明了所需边界命题、它与 RSW 的关系以及传极限的顺序；任意 Jordan 近似下完整的横截线构造与概率估计属于讲义没有展开的技术部分，不能由下面仅针对内部紧集的引理4.13单独推出。
+
+\subsection{如何正确识别极限为共形映射}
+\source{第27页末至第28页定理4.8证明结束}
+在接受上述边界控制后，剩余的复分析部分可以完整补出。原文说离散 $F^\delta$ 在边界上单射，因而极限也在边界上单射，这个论证不能直接成立：前面的边界落边结论没有证明单射，而且单射映射的极限也可能压缩区间。下面用辐角原理避开这一问题。
+
+\textbf{第一步：内部像落在开三角形中。}设 $\ell_1,\ell_2,\ell_3$ 是目标三角形的三个实仿射重心坐标函数。因为 $F$ 全纯，每个 $\ell_i\circ F$ 都是调和函数；它们非负，且不恒为零，因为边界的三个标记值不同。强极小值原理给出
+\[
+ \ell_i(F(z))>0\quad(z\in\Omega),
+\]
+从而 $F(\Omega)\subset\mathcal T$。三个边界值也说明 $F$ 不恒定。
+
+\textbf{第二步：边界曲线对每个内部点的绕数为一。}取 $w\in\mathcal T$。沿 $\partial\Omega$ 逆时针行进时，$F$ 依次走在三条边 $[1,j]$、$[j,j^2]$、$[j^2,1]$ 上，并依次经过三个正确的顶点。它在某条边上可能来回走，但这不影响绕数：在每条直线边内，将这段连续路径同伦为从起点到终点的匀速直线段，整个同伦始终不碰到 $w$。于是
+\[
+ \operatorname{wind}(F(\partial\Omega),w)=1.
+\]
+
+\textbf{第三步：用辐角原理数原像。}为避免粗糙 Jordan 边界不可求长的问题，取一个 Riemann 映射 $h:\mathbb D\to\Omega$，它连续延拓到闭圆盘。令 $g=F\circ h$，则 $g$ 在开圆盘全纯、在闭圆盘连续。由于 $w$ 不在 $g(\partial\mathbb D)$ 上，当 $r\uparrow1$ 时，曲线 $g(re^{it})$ 一致接近边界曲线且对 $w$ 的绕数仍为 $1$。辐角原理表明 $g-w$ 在 $|z|<r$ 内恰有一个零点，按重数计数。所有零点都远离单位圆，所以
+\[
+ \#\{z\in\Omega:F(z)=w\}\quad\text{按重数计数等于 }1.
+\]
+因此每个 $w\in\mathcal T$ 恰有一个原像，且该原像处 $F'$ 不为零。故 $F$ 是 $\Omega$ 到 $\mathcal T$ 的共形双射。
+
+\textbf{第四步：唯一性与穿越概率。}三个边界标记固定了共形映射的归一化，所以 $F=\varphi$。沿当前子列，由边界收敛及 $F_b^\delta(d_\delta)=0$，
+\[
+ F^\delta(d_\delta)
+ =F_a^\delta(d_\delta)+j^2(1-F_a^\delta(d_\delta))
+ \longrightarrow\varphi(d)=x+j^2(1-x).
+\]
+线段的重心坐标唯一，故 $F_a^\delta(d_\delta)\to x$，这就是所求穿越概率。最后，任意格距序列都可抽出这样的子列，而所有极限都由同一归一化共形映射确定。若全序列不收敛，就可选出一条与目标值相差固定正数的子列，再抽子列会产生矛盾。因此结论是全极限，而不只是某个子列极限。
+
+\subsection{引理4.13：RSW 如何给出局部一致预紧性}
+\source{第28页 Lemma 4.13 及其证明}
+现在回到原文最后补证的紧性引理。先研究 $F_a^\delta$。在同一个界面概率空间中，令 $A_z$ 表示“$\gamma$ 不把 $a_\delta$ 与 $z$ 分开”，则
+\[
+ \begin{split}
+ |F_a^\delta(z)-F_a^\delta(z')|
+ &=|Q(A_z)-Q(A_{z'})|\\
+ &\le Q(A_z\triangle A_{z'}).
+ \end{split}
+\]
+右边意味着界面恰好把 $z,z'$ 中一个与 $a_\delta$ 隔开。这是同一随机构型中两个事件的对称差估计，不要求二者独立。
+
+\textbf{内部回路为什么阻止这种区别？}若存在一圈黑六边形同时围住 $z,z'$，来自边界的黑白探索界面不能穿过这圈黑六边形进入内部。因此 $z,z'$ 必在界面的同一侧：要么都与 $a_\delta$ 分开，要么都不分开。对一个沿边界两点连接、把这两个点一起挡在同侧的黑色横截路径，也有相似的分隔作用；这解释了原文提到的第二种屏障。
+
+\textbf{把这个事实变成幂次估计。}固定紧集 $K\Subset\Omega$，选一个小于 $\operatorname{dist}(K,\partial\Omega)$ 固定比例的 $R>0$。当 $\delta$ 足够小时，围绕 $K$ 中点的半径 $R$ 的邻域都包含在离散区域中。设
+\[
+ r=C_0(|z-z'|+\delta),
+\]
+其中 $C_0$ 足够大，使半径 $r$ 的邻域围住两个点并留出格距误差。若 $r$ 与 $R$ 相当，利用概率不超过 $1$ 即可；若 $r\ll R$，在两者之间取互不共用六边形的固定模数环带，例如在半径 $4^kr$ 与 $2\cdot4^kr$ 之间取环带。
+
+由三角格点渗流的 RSW 及有限次 FKG 拼接，每个这样的环带中有黑色回路的概率至少为某个 $c>0$，与 $k,r,\delta$ 无关。环带之间留有间隔，使用的随机六边形不交，因此事件独立。若 $m$ 是可放入的环带数，则
+\[
+ m\ge \frac{\log(R/r)}{\log4}-C_1,
+ \qquad
+ Q(A_z\triangle A_{z'})\le(1-c)^m
+ \le C_2(r/R)^\alpha,
+\]
+其中 $\alpha=-\log(1-c)/\log4>0$。吸收 $R,C_0$ 等常数后得到局部估计
+\[
+ |F_a^\delta(z)-F_a^\delta(z')|
+ \le C_K(|z-z'|+\delta)^\alpha.
+\]
+这正是前一节“多层回路使长距离臂事件概率衰减”的机制，只是这里用来控制可观测量随空间位置的变化。
+
+\textbf{插值与 Arzel\`a--Ascoli。}先把指数缩小到 $0<\alpha\le1$。对相邻中边点，上式给出振幅 $O(\delta^\alpha)$；在形状一致的小单元上作分片线性插值，其斜率为 $O(\delta^{\alpha-1})$。当两点距离 $h\le\delta$ 时，插值差值至多
+\[
+ C_K h\delta^{\alpha-1}\le C_K h^\alpha;
+\]
+当 $h\ge\delta$ 时，利用附近网格点的估计及插值误差，同样得到 $C'_K h^\alpha$。因此插值后的函数在每个内部紧集上一致等度连续，又因 $0\le F_a^\delta\le1$ 而一致有界。Arzel\`a--Ascoli 定理给出在该紧集上一致收敛的子列。
+
+用紧集穷竭 $K_1\subset K_2\subset\cdots\Subset\Omega$ 并作对角线抽取，就得到在所有内部紧集上一致收敛的子列。对 $F_b^\delta,F_c^\delta$ 重复同一论证，便得到 $F^\delta$ 的局部一致预紧性，完成引理4.13。
+
+\calnote{原文写 $C|z-z'|^\alpha$ 时没有标明常数的适用区域。对引理所需的结论，应理解为固定 $K\Subset\Omega$ 后的局部估计，常数可依赖 $K$ 与边界的距离；还应处理网格尺度与插值。它不自动提供任意 Jordan 区域闭包上的全局 H\"older 估计，也不自动给出 $F^\delta(d_\delta)$ 的收敛。}
+
+\Needspace{8\baselineskip}
+\subsection{第4.3节校读索引与证明依赖关系}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+原文位置 & 修正或应补充的内容\\
+\midrule
+\endhead
+模型与记号 & 本节为三角格点渗流；三角格 $\mathbb T$ 与目标等边三角形 $\mathcal T$ 应区分。RSW 需使用相应模型的版本。\\
+式(4.7)之后 & ``from $v$'' 应为 ``from $a$''；$p,q,r$ 在避开 $\gamma$ 时正是通过 $v$ 相连。\\
+$T_a(p)$ 定义 & ``if equal'' 应为 ``is equal''；集合中 $z$ 取 $p$，并保留另一条路径经过 $v$ 的限制。\\
+局部重接双射 & ``any configuration'' 的范围必须限制为计入 $T$ 的构型，不能指全部 $\mathcal E^{ap,bc}_\Omega$。\\
+定理证明的穿越式 & 对一般 $z$，右侧目标弧应为 $(c_\delta z)$；若保留 $d_\delta$，须令 $z=d_\delta$。\\
+插值函数的值域 & 从非负重心坐标得到的是闭三角形；全纯极限的内部像再由强极值原理落入开三角形。\\
+边界收敛 & 内部局部一致收敛不能直接传递边界值。须补充 RSW 边界控制与带标记近似条件。\\
+边界单射论证 & 原文没有证明离散边界单射，且单射性不能如此传给极限。可改用三条边上的绕数和辐角原理识别共形映射。\\
+引理4.13的估计 & 常数应标明局部依赖；网格尺度先用 $|z-z'|+\delta$，再通过插值得到等度连续性。\\
+历史年份 & 正文的1992年与文献[26]正式发表年份1994不同，可能涉及早期研究或预印本；仅凭这个差别不能断定为数学笔误。\\
+\bottomrule
+\end{longtable}
+
+本节的逻辑可以按如下顺序复习：着色与环构型的双射给出 $2^N$ 归一化；四端点计数定义三个重心坐标；局部三元组相消给出闭路离散积分为零；界面概率解释与 RSW 给出内部紧性；Morera 定理使子列极限全纯；再加上必要的边界控制，辐角原理与三点归一化唯一性把极限识别为共形映射；最后读取 $d$ 的边上坐标，得到穿越概率极限。前几步是有限图上的精确恒等式，RSW 是定量概率输入，边界控制是讲义略写的技术环节，最后一步是复分析识别。这几种作用应分别理解。
+\end{document}
